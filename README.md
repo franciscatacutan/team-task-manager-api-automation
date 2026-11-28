@@ -4,11 +4,11 @@ Playwright and TypeScript automation for the Team Task Manager application. API 
 
 ## Current state
 
-The login milestone contains 21 API scenarios and 11 Chromium UI scenarios, with a LoginPage page object, reusable role-account fixtures, isolated sessions, and session teardown. The registration milestone adds 48 API scenarios and 12 Chromium UI scenarios with generated account data and scoped archival cleanup. Access-token validation specs exist; dedicated session/revocation work remains a separate milestone.
+The login milestone contains 21 API scenarios and 11 Chromium UI scenarios, with a LoginPage page object, reusable role-account fixtures, isolated sessions, and session teardown. The registration milestone adds 48 API scenarios and 12 Chromium UI scenarios with generated account data and scoped archival cleanup. The session/logout milestone adds 21 API and 6 Chromium UI scenarios with disposable identities, isolated session families, refresh replay detection, and browser recovery.
 
 Verified locally on 2026-11-28 against API http://localhost:8080 and frontend http://localhost:5173: all 32 login scenarios passed (21 API + 11 UI), with zero retries and skips. Static checks and credential-free discovery also pass. This does not establish a remote CI result.
 
-Registration was also verified locally on 2026-11-28: 48 API scenarios and 12 UI scenarios passed, with no retries or skips. The 32 login scenarios were rerun and still pass after shared-helper changes. A read-only cleanup audit found zero active accounts in the generated registration namespace. The selected app reports openRegistration=true. Registration test accounts are archived in teardown and their sessions are revoked; archived rows intentionally remain. Valid invitation redemption, closed-registration backend enforcement, dedicated session/revocation coverage, and rate-limit scenarios remain planned work. Use an isolated test database for repeatable data retention.
+Registration was also verified locally on 2026-11-28: 48 API scenarios and 12 UI scenarios passed, with no retries or skips. The 32 login scenarios were rerun and still pass after shared-helper changes. A read-only cleanup audit found zero active accounts in the generated registration namespace. The selected app reports openRegistration=true. Registration test accounts are archived in teardown and their sessions are revoked; archived rows intentionally remain. Valid invitation redemption, closed-registration backend enforcement, elapsed-token expiry and rate-limit scenarios remain planned work. Use an isolated test database for repeatable data retention.
 
 ## Requirements and installation
 
@@ -33,17 +33,16 @@ Linux hosts may also need browser system dependencies; use npx playwright instal
 
 src/config/env.ts loads the repository's .env quietly. Existing process variables take precedence. Private local environment values are not changed by tooling updates.
 
-| Variable                                 | Purpose                                                  | Default / requirement                  |
-| ---------------------------------------- | -------------------------------------------------------- | -------------------------------------- |
-| API_BASE_URL                             | HTTP(S) API origin, without /api                         | http://localhost:8080                  |
-| APP_BASE_URL                             | Frontend origin and trusted Origin for refresh/logout    | http://localhost:5173                  |
-| REFRESH_COOKIE_NAME                      | Refresh-cookie name configured by the app                | refresh_token                          |
-| DEBUG_REQUESTS                           | Sanitized JSON request logging                           | false; accepts true/false or 1/0       |
-| MIN_TOKEN_LENGTH                         | Minimum length available to token assertions             | 100; positive integer                  |
-| SUPER_ADMIN_EMAIL / SUPER_ADMIN_PASSWORD | Dedicated super-admin credentials                        | Required by role login scenarios       |
-| ADMIN_EMAIL / ADMIN_PASSWORD             | Dedicated admin credentials                              | Required by role login scenarios       |
-| USER_EMAIL / USER_PASSWORD               | Dedicated regular-user credentials                       | Required by login scenarios            |
-| EXPIRED_TOKEN                            | Genuinely expired access token signed by the test server | Required by the expired-token scenario |
+| Variable                                 | Purpose                                               | Default / requirement            |
+| ---------------------------------------- | ----------------------------------------------------- | -------------------------------- |
+| API_BASE_URL                             | HTTP(S) API origin, without /api                      | http://localhost:8080            |
+| APP_BASE_URL                             | Frontend origin and trusted Origin for refresh/logout | http://localhost:5173            |
+| REFRESH_COOKIE_NAME                      | Refresh-cookie name configured by the app             | refresh_token                    |
+| DEBUG_REQUESTS                           | Sanitized JSON request logging                        | false; accepts true/false or 1/0 |
+| MIN_TOKEN_LENGTH                         | Minimum length available to token assertions          | 100; positive integer            |
+| SUPER_ADMIN_EMAIL / SUPER_ADMIN_PASSWORD | Dedicated super-admin credentials                     | Required by role login scenarios |
+| ADMIN_EMAIL / ADMIN_PASSWORD             | Dedicated admin credentials                           | Required by role login scenarios |
+| USER_EMAIL / USER_PASSWORD               | Dedicated regular-user credentials                    | Required by login scenarios      |
 
 Use the actual ports for your test stack. The application's isolated Vite development stack may expose its backend on port 18080, while its HTTPS rehearsal can serve the app and API from https://localhost:8443. See the application repository's docs/local-testing.md. For a shared HTTPS origin, set both URL variables to that origin and configure trust for the local CA. Certificate verification remains enabled.
 
@@ -68,6 +67,9 @@ Refresh uses the cookie stored by the API request context, plus the configured f
 | npm run test:registration:api | Execute the 48 registration API scenarios                                    |
 | npm run test:registration:ui  | Execute the 12 registration UI scenarios                                     |
 | npm run test:registration     | Execute the combined registration milestone                                  |
+| npm run test:sessions:api     | Execute the 21 session and access-validation API scenarios                   |
+| npm run test:sessions:ui      | Execute the 6 session/logout UI scenarios                                    |
+| npm run test:sessions         | Execute the combined session/logout milestone                                |
 | npm run test:api              | Execute API specs                                                            |
 | npm run test:ui               | Execute Chromium browser specs                                               |
 | npm run test:interactive      | Open Playwright's interactive runner for either project                      |
@@ -76,7 +78,7 @@ Refresh uses the cookie stored by the API request context, plus the configured f
 | npm run report                | Open the latest HTML report                                                  |
 | npm run graphify:index        | Refresh this checkout's shared Graphify index                                |
 
-The old test:ui command opened the interactive runner; that behavior is now test:interactive. The UI project contains login and registration scenarios.
+The old test:ui command opened the interactive runner; that behavior is now test:interactive. The UI project contains login, registration, and session/logout scenarios.
 
 Run an individual API file:
 
@@ -107,7 +109,7 @@ The verified combined HTML report is available at playwright-report/login/index.
 
 The backend defaults to eight login attempts per normalized account/client in five minutes. A single combined login run uses at most five regular-user attempts and one per other role; invalid-input cases fail before the credential limiter. Other manual activity and immediate reruns share that server budget. A 429 must be investigated or the server-provided window allowed to expire; do not bypass the limiter or add retries to hide it.
 
-Refresh-cookie assertions inspect only metadata and derived booleans, keeping raw cookie/token values out of assertion diffs. Profiles may legitimately choose different SameSite modes; HTTPS or SameSite=None requires Secure. Dedicated refresh/rotation, logout/revocation, rate-limit, and registration-policy tests are deferred to their own milestones.
+Refresh-cookie assertions inspect only metadata and derived booleans, keeping raw cookie/token values out of assertion diffs. Profiles may legitimately choose different SameSite modes; HTTPS or SameSite=None requires Secure. Dedicated refresh/rotation and logout/revocation coverage is described below. Rate-limit and additional registration-policy scenarios remain separate work.
 
 ## Registration milestone
 
@@ -132,6 +134,27 @@ The backend permits 20 validated registration attempts per client in five minute
 
 The verified reports are playwright-report/registration-api and playwright-report/registration-ui. Open either with npx playwright show-report followed by its directory. The combined run command produces the standard HTML report unless an output directory is selected.
 
+## Session and logout milestone
+
+```powershell
+npm run test:sessions:api
+npm run test:sessions:ui
+# Alternatively, run both together:
+npm run test:sessions
+```
+
+- API: refresh-cookie rotation, session identity, missing/unknown credentials, trusted-origin enforcement, replay and concurrent refresh revocation, independent login families, logout credential precedence, stale-cookie revocation, idempotent logout, and immediate access/refresh rejection after logout.
+- Access validation: missing, empty, unsupported, malformed, unsigned, and tampered bearer credentials, with a real server-issued token as a positive control.
+- UI: session restoration on reload, token-storage boundaries, logout and protected history/navigation, cross-tab sign-out, externally revoked sessions, refresh/retry after a simulated protected-request 401, and retry after a simulated logout failure.
+
+The local verification on 2026-11-28 passed all 21 API and 6 UI scenarios with zero retries or skips. The final combined report is playwright-report/sessions; separate API and UI runs are also saved under playwright-report/sessions-api and playwright-report/sessions-ui. A read-only audit after the final run found zero active generated accounts. Configured secrets, generated passwords, and JWTs were checked in their embedded report data and were absent. This does not establish a remote CI result.
+
+Session fixtures require open registration and the dedicated super-admin cleanup identity. API workers provision two disposable accounts, while UI workers provision one separate account. Each test creates its own session family and request/browser context; only account credentials are reused within that worker. Teardown revokes sessions and archives only the fixture-owned accounts, including after failures. WorkspacePage owns the workspace menu/logout actions, and login fixtures retain browser-session cleanup.
+
+With one worker and zero retries, a full session API run uses eight login attempts per disposable API identity, and UI uses six attempts on its separate identity. The combined milestone creates three accounts; registration plus sessions creates 16 validated registration attempts per client, within the default 20-per-five-minute budget when no other activity occurs. These disposable identities keep session tests independent of the shared-account login budget. Immediate reruns and manual traffic still share the real server limits; respect Retry-After rather than adding retries or bypassing protection.
+
+The controlled UI 401 and 503 responses test client recovery explicitly; subsequent refresh/logout requests reach the real server. They do not prove natural expiry. Actual elapsed access/refresh expiry requires a dedicated short-TTL test profile and remains outside this milestone. No backend signing secret or pre-signed EXPIRED_TOKEN fixture is used; an existing private value may remain unused. The default access-token lifetime is 15 minutes, so worker execution must finish before the cleanup administrator session expires.
+
 ## Organization and conventions
 
 ```text
@@ -139,7 +162,7 @@ src/
   api/             Shared HTTP transport and resource clients
   assertions/      Reusable API response assertions
   config/          Environment loading and validation
-  data/            Scoped disposable registration data and archival cleanup
+  data/            Scoped disposable account data and archival cleanup
   fixtures/        Playwright dependency setup, sessions, and data teardown
   models/          Request and response types, grouped by resource
   pages/           Focused browser page objects such as LoginPage
@@ -147,7 +170,7 @@ src/
   utils/           Shared HTTP diagnostic sanitization
 tests/
   api/auth/        Existing authentication API scenarios
-  ui/auth/         Login and registration browser scenarios
+  ui/auth/         Authentication browser scenarios
 playwright.config.ts
 eslint.config.mjs
 tsconfig.json
@@ -170,9 +193,9 @@ Automatic traces, screenshots, and videos are disabled because authentication ar
 
 ## CI
 
-.github/workflows/api-test.yml runs npm ci and npm run check on main/master pushes and pull requests. Live authentication execution is a manually selected workflow-dispatch job. Select run_login_tests, run_registration_tests, or both; each selected milestone produces a separate HTML report. This replaces the old unconditional live-test job, which had no environment provisioning or credentials.
+.github/workflows/api-test.yml runs npm ci and npm run check on main/master pushes and pull requests. Live authentication execution is a manually selected workflow-dispatch job. Select run_login_tests, run_registration_tests, run_session_tests, or a combination; each selected milestone produces a separate HTML report. This replaces the old unconditional live-test job, which had no environment provisioning or credentials.
 
-To run login tests in GitHub Actions, configure reachable test origins as repository variables API_BASE_URL and APP_BASE_URL. Configure the six role credential values as repository secrets, plus REFRESH_COOKIE_NAME as a repository variable if the environment uses a custom cookie name. Select Run workflow and enable the desired milestone inputs. Registration requires open registration and a dedicated super-admin cleanup account in that test environment. EXPIRED_TOKEN is not needed for these milestones. A GitHub-hosted runner cannot access this PC's localhost. The workflow does not start an application or database. It installs Chromium and uploads the selected milestone report directories for seven days. No CI execution is claimed until a remote run has been observed.
+To run login tests in GitHub Actions, configure reachable test origins as repository variables API_BASE_URL and APP_BASE_URL. Configure the six role credential values as repository secrets, plus REFRESH_COOKIE_NAME as a repository variable if the environment uses a custom cookie name. Select Run workflow and enable the desired milestone inputs. Registration and sessions require open registration and a dedicated super-admin cleanup account in that test environment. A GitHub-hosted runner cannot access this PC's localhost. The workflow does not start an application or database. It installs Chromium and uploads the selected milestone report directories for seven days. No CI execution is claimed until a remote run has been observed.
 
 ## Graphify
 

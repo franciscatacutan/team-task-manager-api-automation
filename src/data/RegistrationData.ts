@@ -3,7 +3,7 @@ import { env } from "../config/env";
 import type { UsersClient } from "../api/UsersClient";
 import type { RegisterRequest } from "../models/auth/RegisterRequest";
 
-/** Per-test ownership boundary for disposable registration accounts. */
+/** Fixture-scoped ownership boundary for disposable registration accounts. */
 export class RegistrationData {
   private readonly marker = randomUUID();
   private readonly emails = new Set<string>();
@@ -31,7 +31,7 @@ export class RegistrationData {
     // Never enroll shared accounts or arbitrary addresses in cleanup.
     if (!normalized.includes(this.marker))
       throw new Error(
-        "Registration cleanup can only track the generated namespace owned by this test.",
+        "Registration cleanup can only track the generated namespace owned by this fixture.",
       );
     this.emails.add(normalized);
   }

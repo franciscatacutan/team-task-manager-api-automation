@@ -31,12 +31,16 @@ export class AuthClient extends BaseApiClient {
   }
 
   /** The request context retains the refresh cookie issued by login/registration. */
-  refreshToken(origin = env.appBaseUrl): Promise<APIResponse> {
-    return this.post("/api/auth/refresh", { headers: { Origin: origin } });
+  refreshToken(origin: string | null = env.appBaseUrl): Promise<APIResponse> {
+    return this.post("/api/auth/refresh", {
+      headers: origin === null ? {} : { Origin: origin },
+    });
   }
 
   /** Revokes the session identified by this client's bearer token or refresh cookie. */
-  logout(origin = env.appBaseUrl): Promise<APIResponse> {
-    return this.post("/api/auth/logout", { headers: { Origin: origin } });
+  logout(origin: string | null = env.appBaseUrl): Promise<APIResponse> {
+    return this.post("/api/auth/logout", {
+      headers: origin === null ? {} : { Origin: origin },
+    });
   }
 }

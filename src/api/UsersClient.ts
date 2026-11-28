@@ -39,8 +39,8 @@ export class UsersClient extends BaseApiClient {
     );
   }
 
-  getCurrentUser(): Promise<APIResponse> {
-    return this.get("/api/users/me");
+  getCurrentUser(headers?: Record<string, string>): Promise<APIResponse> {
+    return this.get("/api/users/me", { headers });
   }
 
   getUser(userId: string): Promise<APIResponse> {

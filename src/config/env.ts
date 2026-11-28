@@ -77,7 +77,7 @@ export const env = {
   ci: booleanEnv("CI"),
   minTokenLength: positiveIntegerEnv("MIN_TOKEN_LENGTH", 100),
   refreshCookieName: process.env.REFRESH_COOKIE_NAME?.trim() || "refresh_token",
-  // Credentials and token fixtures are required only when their scenarios use them.
+  // Credentials are required only when their scenarios use them.
   get superAdminEmail() {
     return requiredEnv("SUPER_ADMIN_EMAIL");
   },
@@ -95,8 +95,5 @@ export const env = {
   },
   get userPassword() {
     return requiredEnv("USER_PASSWORD");
-  },
-  get expiredToken() {
-    return requiredEnv("EXPIRED_TOKEN");
   },
 } as const;
