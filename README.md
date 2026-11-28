@@ -4,9 +4,11 @@ Playwright and TypeScript automation for the Team Task Manager application. API 
 
 ## Current state
 
-The repository contains API specs for login, registration, and access-token validation. The UI project is configured for Chromium; browser scenarios have not been implemented yet.
+The login milestone contains 21 API scenarios and 11 Chromium UI scenarios, with a LoginPage page object, reusable role-account fixtures, isolated sessions, and session teardown. Registration and access-token validation API specs also exist and remain separate milestones.
 
-The framework cleanup establishes tooling and transport conventions. It does not certify that the existing API scenarios pass against the current application. Registration policy, invitation scenarios, refresh/logout coverage, rate limits, assertion precision, and test-data provisioning/cleanup still need the planned authentication review. Registration tests currently create accounts without teardown; use an isolated disposable test environment before executing them.
+Verified locally on 2026-11-28 against API http://localhost:8080 and frontend http://localhost:5173: all 32 login scenarios passed (21 API + 11 UI), with zero retries and skips. Static checks and credential-free discovery also pass. This does not establish a remote CI result.
+
+The framework cleanup establishes tooling and transport conventions. It does not certify that the existing API scenarios pass against the current application. Registration policy, invitation scenarios, dedicated refresh/logout coverage, rate-limit scenarios, and registration data provisioning/cleanup remain planned work. Login tests assert the current response/error contracts, usable access tokens, refresh-cookie metadata, and no-store responses. Registration tests currently create accounts without teardown; use an isolated disposable test environment before executing them.
 
 ## Requirements and installation
 
@@ -35,6 +37,7 @@ src/config/env.ts loads the repository's .env quietly. Existing process variable
 | ---------------------------------------- | -------------------------------------------------------- | -------------------------------------- |
 | API_BASE_URL                             | HTTP(S) API origin, without /api                         | http://localhost:8080                  |
 | APP_BASE_URL                             | Frontend origin and trusted Origin for refresh/logout    | http://localhost:5173                  |
+| REFRESH_COOKIE_NAME                      | Refresh-cookie name configured by the app                | refresh_token                          |
 | DEBUG_REQUESTS                           | Sanitized JSON request logging                           | false; accepts true/false or 1/0       |
 | MIN_TOKEN_LENGTH                         | Minimum length available to token assertions             | 100; positive integer                  |
 | SUPER_ADMIN_EMAIL / SUPER_ADMIN_PASSWORD | Dedicated super-admin credentials                        | Required by role login scenarios       |
@@ -59,15 +62,18 @@ Refresh uses the cookie stored by the API request context, plus the configured f
 | npm run format           | Format project files with Prettier                                           |
 | npm run format:check     | Verify formatting without rewriting files                                    |
 | npm run test:list        | Discover configured tests without executing them                             |
+| npm run test:login:api   | Execute only the 21 login API scenarios                                      |
+| npm run test:login:ui    | Execute only the 11 login UI scenarios                                       |
+| npm run test:login       | Execute the combined login milestone                                         |
 | npm run test:api         | Execute API specs                                                            |
-| npm run test:ui          | Execute Chromium browser specs once they are added                           |
+| npm run test:ui          | Execute Chromium browser specs                                               |
 | npm run test:interactive | Open Playwright's interactive runner for either project                      |
 | npm run test:headed      | Execute tests with visible browser windows where applicable                  |
 | npm test                 | Execute all configured projects                                              |
 | npm run report           | Open the latest HTML report                                                  |
 | npm run graphify:index   | Refresh this checkout's shared Graphify index                                |
 
-The old test:ui command opened the interactive runner; that behavior is now test:interactive. There are no UI specs yet, so test:ui currently reports no tests found.
+The old test:ui command opened the interactive runner; that behavior is now test:interactive. The UI project currently contains login scenarios only.
 
 Run an individual API file:
 
@@ -75,7 +81,30 @@ Run an individual API file:
 npm run test:api -- tests/api/auth/login.spec.ts
 ```
 
-Discovery loads spec modules, so the existing login spec requires role credentials even for --list. Static checks do not need credentials or a running application. Passing static checks or discovery does not establish that API or UI behavior passes.
+Role credentials are resolved by fixtures at execution time; discovery does not require credentials. Static checks do not need credentials or a running application. Passing static checks or discovery does not establish that API or UI behavior passes.
+
+## Login milestone
+
+Run the API tests first, followed by UI, or run the combined milestone:
+
+```powershell
+npm run test:login:api
+npm run test:login:ui
+# Alternatively, execute both in one report:
+npm run test:login
+```
+
+- API: valid login for all three roles, authorized current-user identity, email case normalization, generic credential failures, and required/null/format/length validation.
+- UI: successful login and team-selection redirect, wrong password, unregistered email, required/format/whitespace feedback, password visibility, and protected-page redirection.
+- Shared account configuration: src/config/testAccounts.ts. Page locators and actions: src/pages/LoginPage.ts. Setup and teardown: src/fixtures/loginFixtures.ts. Expected outcomes remain in the specs and focused response assertions.
+
+Set APP_BASE_URL explicitly to the actual frontend origin; it is also required for trusted-origin session teardown. Set REFRESH_COOKIE_NAME to the selected environment's cookie name (default refresh_token); the app's isolated-stack launcher can customize it. API clients use the direct API origin, while UI teardown uses the frontend's own /api proxy to retain the browser cookie origin. Login fixtures revoke only sessions created within their isolated contexts; they do not create, edit, archive, or delete account records. During initial setup, the missing dedicated USER and ADMIN accounts were provisioned with user authorization using the private .env credentials; those reusable test accounts remain in the local database. Provisioning sessions were revoked.
+
+The verified combined HTML report is available at playwright-report/login/index.html. Open that saved run with npx playwright show-report playwright-report/login. Normal runs without an output override use the standard playwright-report directory and npm run report.
+
+The backend defaults to eight login attempts per normalized account/client in five minutes. A single combined login run uses at most five regular-user attempts and one per other role; invalid-input cases fail before the credential limiter. Other manual activity and immediate reruns share that server budget. A 429 must be investigated or the server-provided window allowed to expire; do not bypass the limiter or add retries to hide it.
+
+Refresh-cookie assertions inspect only metadata and derived booleans, keeping raw cookie/token values out of assertion diffs. Profiles may legitimately choose different SameSite modes; HTTPS or SameSite=None requires Secure. Dedicated refresh/rotation, logout/revocation, rate-limit, and registration-policy tests are deferred to their own milestones.
 
 ## Organization and conventions
 
@@ -84,12 +113,14 @@ src/
   api/             Shared HTTP transport and resource clients
   assertions/      Reusable API response assertions
   config/          Environment loading and validation
-  fixtures/        Playwright dependency setup and teardown
+  fixtures/        Playwright dependency setup and session teardown
   models/          Request and response types, grouped by resource
+  pages/           Focused browser page objects such as LoginPage
+  reporters/       Secret redaction before terminal and HTML reporting
   utils/           Shared HTTP diagnostic sanitization
 tests/
   api/auth/        Existing authentication API scenarios
-  ui/              Browser scenarios, added in the next testing phase
+  ui/auth/         Login browser scenarios
 playwright.config.ts
 eslint.config.mjs
 tsconfig.json
@@ -106,13 +137,15 @@ The runner currently uses one worker and zero retries while the data/session str
 
 Request logging is disabled by default. When enabled, the HTTP helper recursively redacts password, token, authorization, cookie, secret, credential, and API-key fields in headers, query parameters, and JSON bodies. Raw string bodies are omitted. Avoid including private data in test names, URLs, attachments, or custom console output.
 
+SecretRedactionReporter is configured before the terminal and HTML reporters. It omits fill-step values and redacts configured secret values, bearer/JWT tokens, and cookie headers from result diagnostics and text attachments before those reporters serialize them. Keep it first; overriding reporters on the command line bypasses this protection. Original local attachments and arbitrary binary artifacts are not sanitized; keep traces and private source artifacts out of uploads. The combined HTML report was inspected, including its embedded JSON data, and contained none of the configured password/token values.
+
 Automatic traces, screenshots, and videos are disabled because authentication artifacts can contain secrets. If deliberately enabling them for local debugging, treat the resulting files as private; the custom HTTP logger does not sanitize Playwright's own trace capture. Reports and authentication storage are ignored by Git.
 
 ## CI
 
-.github/workflows/api-test.yml runs npm ci and npm run check on main/master pushes and pull requests. API execution is a separate, manually selected workflow-dispatch job until the test environment and data lifecycle are established. This replaces the old unconditional live-test job, which had no environment provisioning or credentials.
+.github/workflows/api-test.yml runs npm ci and npm run check on main/master pushes and pull requests. The combined login API/UI milestone is a separate, manually selected workflow-dispatch job. Registration scenarios are excluded from this job until their test-data lifecycle is established. This replaces the old unconditional live-test job, which had no environment provisioning or credentials.
 
-To run API tests in GitHub Actions, configure reachable test origins as repository variables API_BASE_URL and APP_BASE_URL. Configure the six role credential values and EXPIRED_TOKEN as repository secrets, then select Run workflow with run_api_tests enabled. A GitHub-hosted runner cannot access this PC's localhost. The workflow does not start an application or database. It uploads API HTML reports for seven days and does not install browsers for API-only execution. No CI execution is claimed until a remote run has been observed.
+To run login tests in GitHub Actions, configure reachable test origins as repository variables API_BASE_URL and APP_BASE_URL. Configure the six role credential values as repository secrets, plus REFRESH_COOKIE_NAME as a repository variable if the environment uses a custom cookie name. Select Run workflow with run_login_tests enabled. EXPIRED_TOKEN is not needed for the login milestone. A GitHub-hosted runner cannot access this PC's localhost. The workflow does not start an application or database. It installs Chromium and uploads a combined login HTML report for seven days. No CI execution is claimed until a remote run has been observed.
 
 ## Graphify
 

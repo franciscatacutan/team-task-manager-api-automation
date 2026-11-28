@@ -66,6 +66,7 @@ export const env = {
   debugRequests: booleanEnv("DEBUG_REQUESTS"),
   ci: booleanEnv("CI"),
   minTokenLength: positiveIntegerEnv("MIN_TOKEN_LENGTH", 100),
+  refreshCookieName: process.env.REFRESH_COOKIE_NAME?.trim() || "refresh_token",
   // Credentials and token fixtures are required only when their scenarios use them.
   get superAdminEmail() {
     return requiredEnv("SUPER_ADMIN_EMAIL");

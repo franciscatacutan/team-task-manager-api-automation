@@ -1,4 +1,4 @@
-name: Automation quality and API tests
+name: Automation quality and login tests
 
 on:
   push:
@@ -7,8 +7,8 @@ on:
     branches: [main, master]
   workflow_dispatch:
     inputs:
-      run_api_tests:
-        description: Run API scenarios against the configured test environment
+      run_login_tests:
+        description: Run login API and UI scenarios against the configured test environment
         type: boolean
         default: false
 
@@ -34,21 +34,21 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run check
 
-  api:
-    if: github.event_name == 'workflow_dispatch' && inputs.run_api_tests
+  login:
+    if: github.event_name == 'workflow_dispatch' && inputs.run_login_tests
     needs: quality
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       API_BASE_URL: ${{ vars.API_BASE_URL }}
       APP_BASE_URL: ${{ vars.APP_BASE_URL }}
+      REFRESH_COOKIE_NAME: ${{ vars.REFRESH_COOKIE_NAME || 'refresh_token' }}
       SUPER_ADMIN_EMAIL: ${{ secrets.SUPER_ADMIN_EMAIL }}
       SUPER_ADMIN_PASSWORD: ${{ secrets.SUPER_ADMIN_PASSWORD }}
       ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
       ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
       USER_EMAIL: ${{ secrets.USER_EMAIL }}
       USER_PASSWORD: ${{ secrets.USER_PASSWORD }}
-      EXPIRED_TOKEN: ${{ secrets.EXPIRED_TOKEN }}
       DEBUG_REQUESTS: "false"
     steps:
       - uses: actions/checkout@v7.0.1
@@ -62,11 +62,12 @@ jobs:
       - name: Require explicit test origins
         run: |
           node -e "for (const key of ['API_BASE_URL', 'APP_BASE_URL']) { if (!process.env[key]) throw new Error('Configure repository variable ' + key); }"
-      - run: npm run test:api
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:login
       - uses: actions/upload-artifact@v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: api-playwright-report
+          name: login-playwright-report
           path: playwright-report/
           if-no-files-found: ignore
           retention-days: 7

@@ -10,7 +10,11 @@ export default defineConfig({
   workers: 1,
   timeout: 30_000,
   expect: { timeout: 5_000 },
-  reporter: [[env.ci ? "github" : "list"], ["html", { open: "never" }]],
+  reporter: [
+    ["./src/reporters/SecretRedactionReporter.ts"],
+    [env.ci ? "github" : "list"],
+    ["html", { open: "never" }],
+  ],
   use: {
     actionTimeout: 10_000,
     navigationTimeout: 30_000,

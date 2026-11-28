@@ -26,6 +26,13 @@ Work in this checkout. Read related backend and shared infrastructure code when 
 - Resolve routine implementation choices using project conventions and engineering judgment. Explain meaningful assumptions without requiring approval for every small edit.
 - For material recommendations, explain the problem, the recommended option, relevant alternatives, and their pros and cons. Distinguish required fixes from optional improvements.
 
+## Planning and delivery
+
+- Keep plans concise and organized by feature and reviewable milestone. For example: authentication, then login scenarios, registration scenarios, and session/logout scenarios.
+- Under each milestone, give a short checklist of outcomes or scenarios. Avoid detailed implementation steps, file-by-file plans, and assertion mechanics unless the user asks for them.
+- Complete and verify the agreed milestone, update relevant documentation and Graphify when needed, then summarize its status before moving to the next milestone.
+- Treat a completed milestone as a commit/push review point. A plan that mentions committing or pushing is not authorization to perform either; wait for an explicit instruction.
+
 ## Architecture and organization
 
 - Use responsibility-based boundaries: API clients encapsulate endpoints and HTTP request details; fixtures manage test dependencies, authentication context, setup, and teardown; specs describe scenarios and expected outcomes.
