@@ -28,8 +28,15 @@ export class UsersClient extends BaseApiClient {
     page?: number;
     size?: number;
     search?: string;
+    visibility?: "ACTIVE" | "ALL" | "DELETED";
   }): Promise<APIResponse> {
     return this.get("/api/users", { params });
+  }
+
+  archiveUser(userId: string): Promise<APIResponse> {
+    return this.patch(
+      "/api/admin/users/" + encodeURIComponent(userId) + "/archive",
+    );
   }
 
   getCurrentUser(): Promise<APIResponse> {

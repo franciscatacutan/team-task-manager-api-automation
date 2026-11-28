@@ -1,4 +1,4 @@
-name: Automation quality and login tests
+name: Automation quality and authentication tests
 
 on:
   push:
@@ -9,6 +9,11 @@ on:
     inputs:
       run_login_tests:
         description: Run login API and UI scenarios against the configured test environment
+        type: boolean
+        default: false
+
+      run_registration_tests:
+        description: Run open-registration API and UI scenarios with scoped archival cleanup
         type: boolean
         default: false
 
@@ -34,8 +39,8 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run check
 
-  login:
-    if: github.event_name == 'workflow_dispatch' && inputs.run_login_tests
+  authentication:
+    if: github.event_name == 'workflow_dispatch' && (inputs.run_login_tests || inputs.run_registration_tests)
     needs: quality
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -63,11 +68,20 @@ jobs:
         run: |
           node -e "for (const key of ['API_BASE_URL', 'APP_BASE_URL']) { if (!process.env[key]) throw new Error('Configure repository variable ' + key); }"
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:login
+      - name: Login milestone
+        if: inputs.run_login_tests
+        run: npm run test:login
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/login
+      - name: Registration milestone
+        if: inputs.run_registration_tests
+        run: npm run test:registration
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/registration
       - uses: actions/upload-artifact@v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: login-playwright-report
+          name: authentication-playwright-reports
           path: playwright-report/
           if-no-files-found: ignore
           retention-days: 7

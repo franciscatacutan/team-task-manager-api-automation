@@ -1,3 +1,4 @@
+import { assertRefreshCookie } from "../../../src/assertions/authSessionAssertions";
 import { randomUUID } from "node:crypto";
 import { test, expect } from "../../../src/fixtures/loginFixtures";
 import { env } from "../../../src/config/env";
@@ -7,10 +8,7 @@ import {
   assertAuthResponse,
   assertCurrentUserResponse,
 } from "../../../src/assertions/apiAssertions";
-import {
-  assertLoginRejected,
-  assertRefreshCookie,
-} from "../../../src/assertions/loginAssertions";
+import { assertLoginRejected } from "../../../src/assertions/loginAssertions";
 
 test.describe("API login", () => {
   for (const role of [UserRole.USER, UserRole.ADMIN, UserRole.SUPER_ADMIN]) {

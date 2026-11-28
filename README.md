@@ -4,11 +4,11 @@ Playwright and TypeScript automation for the Team Task Manager application. API 
 
 ## Current state
 
-The login milestone contains 21 API scenarios and 11 Chromium UI scenarios, with a LoginPage page object, reusable role-account fixtures, isolated sessions, and session teardown. Registration and access-token validation API specs also exist and remain separate milestones.
+The login milestone contains 21 API scenarios and 11 Chromium UI scenarios, with a LoginPage page object, reusable role-account fixtures, isolated sessions, and session teardown. The registration milestone adds 48 API scenarios and 12 Chromium UI scenarios with generated account data and scoped archival cleanup. Access-token validation specs exist; dedicated session/revocation work remains a separate milestone.
 
 Verified locally on 2026-11-28 against API http://localhost:8080 and frontend http://localhost:5173: all 32 login scenarios passed (21 API + 11 UI), with zero retries and skips. Static checks and credential-free discovery also pass. This does not establish a remote CI result.
 
-The framework cleanup establishes tooling and transport conventions. It does not certify that the existing API scenarios pass against the current application. Registration policy, invitation scenarios, dedicated refresh/logout coverage, rate-limit scenarios, and registration data provisioning/cleanup remain planned work. Login tests assert the current response/error contracts, usable access tokens, refresh-cookie metadata, and no-store responses. Registration tests currently create accounts without teardown; use an isolated disposable test environment before executing them.
+Registration was also verified locally on 2026-11-28: 48 API scenarios and 12 UI scenarios passed, with no retries or skips. The 32 login scenarios were rerun and still pass after shared-helper changes. A read-only cleanup audit found zero active accounts in the generated registration namespace. The selected app reports openRegistration=true. Registration test accounts are archived in teardown and their sessions are revoked; archived rows intentionally remain. Valid invitation redemption, closed-registration backend enforcement, dedicated session/revocation coverage, and rate-limit scenarios remain planned work. Use an isolated test database for repeatable data retention.
 
 ## Requirements and installation
 
@@ -53,27 +53,30 @@ Refresh uses the cookie stored by the API request context, plus the configured f
 
 ## Commands
 
-| Command                  | Purpose                                                                      |
-| ------------------------ | ---------------------------------------------------------------------------- |
-| npm run check            | Type checking, linting, and formatting verification; no application requests |
-| npm run typecheck        | TypeScript validation without generated JavaScript                           |
-| npm run lint             | ESLint, including promise handling and type-only imports                     |
-| npm run lint:fix         | Apply supported lint fixes                                                   |
-| npm run format           | Format project files with Prettier                                           |
-| npm run format:check     | Verify formatting without rewriting files                                    |
-| npm run test:list        | Discover configured tests without executing them                             |
-| npm run test:login:api   | Execute only the 21 login API scenarios                                      |
-| npm run test:login:ui    | Execute only the 11 login UI scenarios                                       |
-| npm run test:login       | Execute the combined login milestone                                         |
-| npm run test:api         | Execute API specs                                                            |
-| npm run test:ui          | Execute Chromium browser specs                                               |
-| npm run test:interactive | Open Playwright's interactive runner for either project                      |
-| npm run test:headed      | Execute tests with visible browser windows where applicable                  |
-| npm test                 | Execute all configured projects                                              |
-| npm run report           | Open the latest HTML report                                                  |
-| npm run graphify:index   | Refresh this checkout's shared Graphify index                                |
+| Command                       | Purpose                                                                      |
+| ----------------------------- | ---------------------------------------------------------------------------- |
+| npm run check                 | Type checking, linting, and formatting verification; no application requests |
+| npm run typecheck             | TypeScript validation without generated JavaScript                           |
+| npm run lint                  | ESLint, including promise handling and type-only imports                     |
+| npm run lint:fix              | Apply supported lint fixes                                                   |
+| npm run format                | Format project files with Prettier                                           |
+| npm run format:check          | Verify formatting without rewriting files                                    |
+| npm run test:list             | Discover configured tests without executing them                             |
+| npm run test:login:api        | Execute only the 21 login API scenarios                                      |
+| npm run test:login:ui         | Execute only the 11 login UI scenarios                                       |
+| npm run test:login            | Execute the combined login milestone                                         |
+| npm run test:registration:api | Execute the 48 registration API scenarios                                    |
+| npm run test:registration:ui  | Execute the 12 registration UI scenarios                                     |
+| npm run test:registration     | Execute the combined registration milestone                                  |
+| npm run test:api              | Execute API specs                                                            |
+| npm run test:ui               | Execute Chromium browser specs                                               |
+| npm run test:interactive      | Open Playwright's interactive runner for either project                      |
+| npm run test:headed           | Execute tests with visible browser windows where applicable                  |
+| npm test                      | Execute all configured projects                                              |
+| npm run report                | Open the latest HTML report                                                  |
+| npm run graphify:index        | Refresh this checkout's shared Graphify index                                |
 
-The old test:ui command opened the interactive runner; that behavior is now test:interactive. The UI project currently contains login scenarios only.
+The old test:ui command opened the interactive runner; that behavior is now test:interactive. The UI project contains login and registration scenarios.
 
 Run an individual API file:
 
@@ -106,6 +109,29 @@ The backend defaults to eight login attempts per normalized account/client in fi
 
 Refresh-cookie assertions inspect only metadata and derived booleans, keeping raw cookie/token values out of assertion diffs. Profiles may legitimately choose different SameSite modes; HTTPS or SameSite=None requires Secure. Dedicated refresh/rotation, logout/revocation, rate-limit, and registration-policy tests are deferred to their own milestones.
 
+## Registration milestone
+
+```powershell
+npm run test:registration:api
+npm run test:registration:ui
+# Alternatively, run both together:
+npm run test:registration
+```
+
+- API: registration policy, successful USER account/session creation and subsequent login, normalized email/names, supported names and length boundaries, duplicate emails including case variants, password/confirmation rules, required/null/format validation, and malformed or unavailable invitations.
+- UI: successful sign-up and normalized account display, duplicate-email feedback, required/invalid field feedback, length limits, independent password visibility controls, and returning to sign-in with secrets cleared.
+- RegistrationPage owns the form interactions. RegistrationData generates a unique namespace for each test, and registrationFixtures manages the cleanup identity and lifecycle.
+
+These scenarios require open registration in the selected local/test environment. They fail with a clear setup error when that prerequisite is absent. They do not toggle server settings or claim coverage of invitation-only backend enforcement or valid invitation redemption.
+
+A dedicated super-admin session is created once per registration worker. Cleanup searches only the exact generated email addresses owned by each test, verifies matching accounts, and calls the supported archive endpoint. It never enrolls shared accounts in cleanup and attempts every owned cleanup even if another fails. Account archival revokes sessions, including browser sessions; the cleanup identity is logged out when its worker finishes. Failed cleanup is reported as a test failure. Archived rows and reserved email addresses remain in the database; there is no hard-delete API. Each rerun uses new emails.
+
+REGISTRATION_TEST_PASSWORD is optional: when absent, a strong password is generated once per runner and inherited by workers so the reporter can redact it. No password is written to source, output, or the private .env by this process. If overriding it in the environment, supply a password satisfying the app's creation policy. A separate namespace is generated for each test; only immutable password data is shared for the run, while mutable sessions are isolated.
+
+The backend permits 20 validated registration attempts per client in five minutes. A combined registration run uses 13 such requests, including duplicate and unavailable-invitation scenarios; DTO validation errors do not consume that registration budget. Immediate full reruns or unrelated manual registrations can hit the real limiter. Respect Retry-After and the server window; do not add retries or bypass protection. Separate API then UI runs fit within one window when other traffic is absent.
+
+The verified reports are playwright-report/registration-api and playwright-report/registration-ui. Open either with npx playwright show-report followed by its directory. The combined run command produces the standard HTML report unless an output directory is selected.
+
 ## Organization and conventions
 
 ```text
@@ -113,14 +139,15 @@ src/
   api/             Shared HTTP transport and resource clients
   assertions/      Reusable API response assertions
   config/          Environment loading and validation
-  fixtures/        Playwright dependency setup and session teardown
+  data/            Scoped disposable registration data and archival cleanup
+  fixtures/        Playwright dependency setup, sessions, and data teardown
   models/          Request and response types, grouped by resource
   pages/           Focused browser page objects such as LoginPage
   reporters/       Secret redaction before terminal and HTML reporting
   utils/           Shared HTTP diagnostic sanitization
 tests/
   api/auth/        Existing authentication API scenarios
-  ui/auth/         Login browser scenarios
+  ui/auth/         Login and registration browser scenarios
 playwright.config.ts
 eslint.config.mjs
 tsconfig.json
@@ -143,9 +170,9 @@ Automatic traces, screenshots, and videos are disabled because authentication ar
 
 ## CI
 
-.github/workflows/api-test.yml runs npm ci and npm run check on main/master pushes and pull requests. The combined login API/UI milestone is a separate, manually selected workflow-dispatch job. Registration scenarios are excluded from this job until their test-data lifecycle is established. This replaces the old unconditional live-test job, which had no environment provisioning or credentials.
+.github/workflows/api-test.yml runs npm ci and npm run check on main/master pushes and pull requests. Live authentication execution is a manually selected workflow-dispatch job. Select run_login_tests, run_registration_tests, or both; each selected milestone produces a separate HTML report. This replaces the old unconditional live-test job, which had no environment provisioning or credentials.
 
-To run login tests in GitHub Actions, configure reachable test origins as repository variables API_BASE_URL and APP_BASE_URL. Configure the six role credential values as repository secrets, plus REFRESH_COOKIE_NAME as a repository variable if the environment uses a custom cookie name. Select Run workflow with run_login_tests enabled. EXPIRED_TOKEN is not needed for the login milestone. A GitHub-hosted runner cannot access this PC's localhost. The workflow does not start an application or database. It installs Chromium and uploads a combined login HTML report for seven days. No CI execution is claimed until a remote run has been observed.
+To run login tests in GitHub Actions, configure reachable test origins as repository variables API_BASE_URL and APP_BASE_URL. Configure the six role credential values as repository secrets, plus REFRESH_COOKIE_NAME as a repository variable if the environment uses a custom cookie name. Select Run workflow and enable the desired milestone inputs. Registration requires open registration and a dedicated super-admin cleanup account in that test environment. EXPIRED_TOKEN is not needed for these milestones. A GitHub-hosted runner cannot access this PC's localhost. The workflow does not start an application or database. It installs Chromium and uploads the selected milestone report directories for seven days. No CI execution is claimed until a remote run has been observed.
 
 ## Graphify
 

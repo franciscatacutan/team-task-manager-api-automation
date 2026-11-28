@@ -6,3 +6,8 @@ export interface RegisterRequest {
   firstName: string;
   lastName: string;
 }
+
+/** Invalid-input scenarios may intentionally omit or null individual fields. */
+export type RegisterPayload = {
+  [Field in keyof RegisterRequest]?: RegisterRequest[Field] | null;
+};

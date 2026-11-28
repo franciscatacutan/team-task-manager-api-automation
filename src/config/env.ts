@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { resolve } from "node:path";
 import { config } from "dotenv";
 
@@ -60,7 +61,16 @@ function positiveIntegerEnv(key: string, fallback: number): number {
   return parsed;
 }
 
+// Generate once in the runner; workers inherit it and the reporter can redact it.
+if (!process.env.REGISTRATION_TEST_PASSWORD?.trim()) {
+  process.env.REGISTRATION_TEST_PASSWORD =
+    "Test" + randomBytes(16).toString("hex") + "Aa1!";
+}
+
 export const env = {
+  get registrationPassword() {
+    return requiredEnv("REGISTRATION_TEST_PASSWORD");
+  },
   apiBaseUrl: originEnv("API_BASE_URL", "http://localhost:8080"),
   appBaseUrl: originEnv("APP_BASE_URL", "http://localhost:5173"),
   debugRequests: booleanEnv("DEBUG_REQUESTS"),

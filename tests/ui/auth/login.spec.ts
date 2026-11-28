@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { test, expect } from "../../../src/fixtures/loginFixtures";
-import { assertRefreshCookie } from "../../../src/assertions/loginAssertions";
+import { assertRefreshCookie } from "../../../src/assertions/authSessionAssertions";
 
 const messages = {
   credentials: "Email or password is incorrect.",

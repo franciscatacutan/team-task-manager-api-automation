@@ -1,7 +1,7 @@
 import type { APIRequestContext, APIResponse } from "@playwright/test";
 import { env } from "../config/env";
 import type { LoginPayload } from "../models/auth/LoginRequest";
-import type { RegisterRequest } from "../models/auth/RegisterRequest";
+import type { RegisterPayload } from "../models/auth/RegisterRequest";
 import { BaseApiClient } from "./BaseApiClient";
 
 export class AuthClient extends BaseApiClient {
@@ -22,7 +22,7 @@ export class AuthClient extends BaseApiClient {
     return this.post("/api/auth/login", { data: payload });
   }
 
-  register(payload: Partial<RegisterRequest>): Promise<APIResponse> {
+  register(payload: RegisterPayload): Promise<APIResponse> {
     return this.post("/api/auth/register", { data: payload });
   }
 
