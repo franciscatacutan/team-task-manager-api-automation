@@ -52,6 +52,8 @@ Work in this checkout. Read related backend and shared infrastructure code when 
 - Use unique, disposable records for mutation tests. Clean up created data even after failures and surface unexpected cleanup failures without hiding the original test failure.
 - Avoid mutating shared role accounts for scenario-specific tests. Make token caching and invalidation consistent with session expiry and revocation behavior.
 - Report application defects clearly. Do not change application behavior merely to make an automation assertion pass.
+- Record discovered application bugs in docs/BUGS.md with reproduction steps, expected/actual behavior, status, and test evidence. Separate confirmed defects from requirements questions.
+- Keep application fixes outside automation work unless the user explicitly authorizes them. Preserve regression assertions for known bugs; do not skip or weaken them to obtain a green run.
 
 ## Configuration and sensitive data
 

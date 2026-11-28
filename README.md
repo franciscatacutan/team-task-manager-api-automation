@@ -4,7 +4,7 @@ Playwright and TypeScript automation for the Team Task Manager application. API 
 
 ## Current state
 
-The login milestone contains 21 API scenarios and 11 Chromium UI scenarios, with a LoginPage page object, reusable role-account fixtures, isolated sessions, and session teardown. The registration milestone adds 48 API scenarios and 12 Chromium UI scenarios with generated account data and scoped archival cleanup. The session/logout milestone adds 21 API and 6 Chromium UI scenarios with disposable identities, isolated session families, refresh replay detection, and browser recovery.
+The login milestone contains 21 API scenarios and 11 Chromium UI scenarios, with a LoginPage page object, reusable role-account fixtures, isolated sessions, and session teardown. The registration milestone adds 48 API scenarios and 12 Chromium UI scenarios with generated account data and scoped archival cleanup. The session/logout milestone adds 21 API and 6 Chromium UI scenarios with disposable identities, isolated session families, refresh replay detection, and browser recovery. The team lifecycle milestone adds 30 API and 8 Chromium UI scenarios; its open application defect is tracked in [bug notes](docs/BUGS.md). The member-management milestone adds 31 API and 9 Chromium UI scenarios for adding/removing team members and enforcing access boundaries.
 
 Verified locally on 2026-11-28 against API http://localhost:8080 and frontend http://localhost:5173: all 32 login scenarios passed (21 API + 11 UI), with zero retries and skips. Static checks and credential-free discovery also pass. This does not establish a remote CI result.
 
@@ -70,6 +70,12 @@ Refresh uses the cookie stored by the API request context, plus the configured f
 | npm run test:sessions:api     | Execute the 21 session and access-validation API scenarios                   |
 | npm run test:sessions:ui      | Execute the 6 session/logout UI scenarios                                    |
 | npm run test:sessions         | Execute the combined session/logout milestone                                |
+| npm run test:teams:api        | Execute the 30 team lifecycle API scenarios                                  |
+| npm run test:teams:ui         | Execute the 8 team lifecycle UI scenarios                                    |
+| npm run test:teams            | Execute the combined team lifecycle milestone                                |
+| npm run test:membership:api   | Execute the 31 member-management API scenarios                               |
+| npm run test:membership:ui    | Execute the 9 member-management UI scenarios                                 |
+| npm run test:membership       | Execute the combined member-management milestone                             |
 | npm run test:api              | Execute API specs                                                            |
 | npm run test:ui               | Execute Chromium browser specs                                               |
 | npm run test:interactive      | Open Playwright's interactive runner for either project                      |
@@ -155,6 +161,54 @@ With one worker and zero retries, a full session API run uses eight login attemp
 
 The controlled UI 401 and 503 responses test client recovery explicitly; subsequent refresh/logout requests reach the real server. They do not prove natural expiry. Actual elapsed access/refresh expiry requires a dedicated short-TTL test profile and remains outside this milestone. No backend signing secret or pre-signed EXPIRED_TOKEN fixture is used; an existing private value may remain unused. The default access-token lifetime is 15 minutes, so worker execution must finish before the cleanup administrator session expires.
 
+## Team lifecycle milestone
+
+```powershell
+npm run test:teams:api
+npm run test:teams:ui
+# Alternatively, run both together:
+npm run test:teams
+```
+
+- API: ADMIN/SUPER_ADMIN creation and ownership, names and descriptions, required/null/length validation, owner-scoped duplicates, partial updates, persistent metadata, search, owner/member filters, sorting/pagination, archive visibility, archived-name reuse, authentication, and nonmember/global-observer authorization.
+- UI: create/open/reload, validation and duplicate feedback, canceled creation/editing, owner edits, archive confirmation and read-only history, nonmember access denial, and observer controls.
+- Member addition/removal is covered in the next milestone below. Invitations, changing an existing member role, ownership transfer, projects, and archive cascading into projects/tasks remain separate milestones.
+
+The API uses the dedicated role accounts with one isolated authenticated context per role/worker. It creates only test-owned teams; it does not change the shared account records. Each scenario has a unique namespace. TeamData records keys from its own successful create requests and discovers UI-created teams only within its unique namespace and expected owner. Teardown attempts every owned archival even after an assertion fails, and verifies the archived state. Archived rows and history remain in the database.
+
+UI tests require open registration and the existing super-admin cleanup account. A worker creates one disposable user, promotes only that account to ADMIN, then creates its own API cleanup session. Browser tests use isolated login contexts. Owned teams are archived before the disposable administrator is archived, and sessions are revoked. The normal UI run uses seven logins on that disposable account (one API plus six owner browser scenarios); observer tests use the configured USER/SUPER_ADMIN accounts. Failed tests restart Playwright workers and consume additional setup requests, so immediate reruns can reach the real login or registration limits. Respect Retry-After; do not disable limits or add retries.
+
+Team deletion is archival: DELETE returns 204, removes the team from active results, retains authorized read access, and rejects later writes. Global administrators may read unrelated teams but need actual owner membership to edit/archive. The app currently retries failed reads using its query-client defaults, so the access-denial UI test first verifies a real 404 and uses a bounded wait covering those retries. Test-runner retries remain zero.
+
+Verified locally on 2026-11-28: 30 API and 7 UI scenarios passed; 1 UI scenario failed solely on BUG-001, with zero retries or skips. A read-only audit found zero active automation teams and zero active generated accounts. The embedded report was checked for configured secrets, generated passwords, and JWTs; none were found. The local team report is playwright-report/teams/index.html. The archive redirect regression remains visible as a failing assertion; the milestone is not fully green. See [BUG-001 and the name-validation policy note](docs/BUGS.md) for current findings. No application fix is included.
+
+## Team member-management milestone
+
+```powershell
+npm run test:membership:api
+npm run test:membership:ui
+# Alternatively, run both together:
+npm run test:membership
+```
+
+- API: single/batch additions and removals, default and explicitly assigned roles, exact success/failure entries, duplicate membership and request IDs, missing/null/UUID/role validation, owner protection, manager/member/nonmember authorization, available-user search, directory search/filter/sort/pagination, account-role privacy, archived accounts/teams, and immediate loss of membership access.
+- UI: multi-user selection and role assignment, canceled/empty selection, canceled/confirmed single removal, bulk removal, real stale-selection partial results with successful retry, a simulated temporary request failure, manager controls, regular-member read access, and terminal access denial after removal.
+- Partial success is part of the contract: add returns 201 and remove returns 200 with separate success and failed arrays. Those HTTP statuses alone do not establish that every requested change succeeded. Tests check the exact entries and persisted membership.
+
+Local verification on 2026-11-28 passed all 31 API scenarios and 9 Chromium UI scenarios in separate runs, with zero test retries or skips. Reports are playwright-report/membership-api and playwright-report/membership-ui. A final focused rerun after strengthening the owner-email exclusion assertion also passed; its report is playwright-report/membership-available-check. A read-only cleanup audit found zero active automation teams and zero active generated accounts. Embedded report data contained no configured secret values, generated passwords, or JWTs. The existing BUG-001 archive redirect test is retained in the separate team lifecycle suite; these passing membership runs do not resolve it. No new application defect was confirmed by this milestone, and no application code was changed.
+
+TeamMembersClient owns the endpoints, membershipAssertions validates batch and directory contracts at runtime, membershipFixtures provisions the actors, and TeamMembersPage owns browser interactions. The shared PageResponse type describes pagination without changing the team lifecycle response behavior. Every scenario creates a unique team through the established TeamData cleanup boundary. All membership changes affect those test-owned teams; the shared role accounts are not enrolled or modified.
+
+Three disposable global USER accounts are provisioned per membership worker using real registration sessions. A manager receives team ADMIN membership only in its scenario; its global role stays USER. The archived-account boundary case creates one additional test-owned account. UI setup also provisions the established disposable ADMIN team owner. Teams are archived before account teardown; the accounts are then archived to revoke all their sessions, and request contexts are disposed. Account and membership history remain on archived teams. Cleanup failures remain test failures.
+
+A successful standalone combined run creates eight accounts (four for API, four for UI). The owner UI account uses eight logins in its worker: one API cleanup session plus seven owner browser scenarios. The other two browser scenarios use distinct member/manager accounts. API role sessions are created once per worker; no password/token cache is persisted. Workers remain one and test retries remain zero. Failed tests can restart workers and consume extra provisioning requests.
+
+Run this milestone within the real server budgets and allow the server window or Retry-After to elapse before immediate reruns. Running registration (13 validated attempts), sessions (3), team UI (1), and membership (8) back-to-back exceeds the default 20 registration attempts per client/five-minute window; use separate windows or an explicitly configured test profile with an agreed capacity. Do not bypass the limiter. In manual CI, select membership on its own for an independent result; the known team-lifecycle failure otherwise prevents later steps from running. The CI workflow does not provision a backend/database or claim a remote result.
+
+The partial-batch UI scenarios use real competing API writes to make selections stale, then retry only failed selections after restoring the prerequisite. The 503 scenario is explicitly simulated and subsequently retries against the real app. No transport simulation is used as proof of server-side partial commits or permissions. Existing query-client read retries take up to seven seconds before access-denial feedback; the UI test verifies the real 404 and uses a bounded ten-second wait for that feedback.
+
+Invitations, changing an existing member role, ownership transfer, assignment handoff, concurrency under ownership changes, and inactive-member directory filtering remain separate work.
+
 ## Organization and conventions
 
 ```text
@@ -169,8 +223,10 @@ src/
   reporters/       Secret redaction before terminal and HTML reporting
   utils/           Shared HTTP diagnostic sanitization
 tests/
-  api/auth/        Existing authentication API scenarios
+  api/auth/        Authentication API scenarios
+  api/teams/       Team lifecycle API scenarios
   ui/auth/         Authentication browser scenarios
+  ui/teams/        Team lifecycle browser scenarios
 playwright.config.ts
 eslint.config.mjs
 tsconfig.json
@@ -193,9 +249,9 @@ Automatic traces, screenshots, and videos are disabled because authentication ar
 
 ## CI
 
-.github/workflows/api-test.yml runs npm ci and npm run check on main/master pushes and pull requests. Live authentication execution is a manually selected workflow-dispatch job. Select run_login_tests, run_registration_tests, run_session_tests, or a combination; each selected milestone produces a separate HTML report. This replaces the old unconditional live-test job, which had no environment provisioning or credentials.
+.github/workflows/api-test.yml runs npm ci and npm run check on main/master pushes and pull requests. Live feature execution is a manually selected workflow-dispatch job. Select run_login_tests, run_registration_tests, run_session_tests, run_team_tests, run_membership_tests, or a combination; each selected milestone produces a separate HTML report. This replaces the old unconditional live-test job, which had no environment provisioning or credentials.
 
-To run login tests in GitHub Actions, configure reachable test origins as repository variables API_BASE_URL and APP_BASE_URL. Configure the six role credential values as repository secrets, plus REFRESH_COOKIE_NAME as a repository variable if the environment uses a custom cookie name. Select Run workflow and enable the desired milestone inputs. Registration and sessions require open registration and a dedicated super-admin cleanup account in that test environment. A GitHub-hosted runner cannot access this PC's localhost. The workflow does not start an application or database. It installs Chromium and uploads the selected milestone report directories for seven days. No CI execution is claimed until a remote run has been observed.
+To run login tests in GitHub Actions, configure reachable test origins as repository variables API_BASE_URL and APP_BASE_URL. Configure the six role credential values as repository secrets, plus REFRESH_COOKIE_NAME as a repository variable if the environment uses a custom cookie name. Select Run workflow and enable the desired milestone inputs. Registration, sessions, membership, and team UI setup require open registration and a dedicated super-admin cleanup account in that test environment. A GitHub-hosted runner cannot access this PC's localhost. The workflow does not start an application or database. It installs Chromium and uploads the selected milestone report directories for seven days. Selecting team tests currently reports BUG-001 as a failure; it is not skipped or allowed to fail silently. No CI execution is claimed until a remote run has been observed.
 
 ## Graphify
 

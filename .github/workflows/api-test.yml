@@ -1,4 +1,4 @@
-name: Automation quality and authentication tests
+name: Automation quality and feature tests
 
 on:
   push:
@@ -19,6 +19,16 @@ on:
 
       run_session_tests:
         description: Run session refresh, access validation, and logout API and UI scenarios
+        type: boolean
+        default: false
+
+      run_team_tests:
+        description: Run team lifecycle API and UI scenarios with scoped archival cleanup
+        type: boolean
+        default: false
+
+      run_membership_tests:
+        description: Run team member add/remove API and UI scenarios with disposable accounts
         type: boolean
         default: false
 
@@ -44,8 +54,8 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run check
 
-  authentication:
-    if: github.event_name == 'workflow_dispatch' && (inputs.run_login_tests || inputs.run_registration_tests || inputs.run_session_tests)
+  live-tests:
+    if: github.event_name == 'workflow_dispatch' && (inputs.run_login_tests || inputs.run_registration_tests || inputs.run_session_tests || inputs.run_team_tests || inputs.run_membership_tests)
     needs: quality
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -88,10 +98,20 @@ jobs:
         run: npm run test:sessions
         env:
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/sessions
+      - name: Team lifecycle milestone
+        if: inputs.run_team_tests
+        run: npm run test:teams
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/teams
+      - name: Team membership milestone
+        if: inputs.run_membership_tests
+        run: npm run test:membership
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/membership
       - uses: actions/upload-artifact@v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: authentication-playwright-reports
+          name: playwright-reports
           path: playwright-report/
           if-no-files-found: ignore
           retention-days: 7
