@@ -1,7 +1,7 @@
 import { test, expect } from "../../../src/fixtures/apiFixtures";
 import { UsersClient } from "../../../src/api/UsersClient";
 import { env } from "../../../src/config/env";
-import { APIRequestContext } from "@playwright/test";
+import type { APIRequestContext } from "@playwright/test";
 
 /**
  * Auth middleware — token validation

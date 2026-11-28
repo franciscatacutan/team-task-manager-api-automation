@@ -4,8 +4,8 @@ import { env } from "../../../src/config/env";
 import {
   assertAuthResponse,
   assertErrorResponse,
-} from "../../../src/utils/assertions";
-import { LoginRequest } from "../../../src/models/auth/LoginRequest";
+} from "../../../src/assertions/apiAssertions";
+import type { LoginRequest } from "../../../src/models/auth/LoginRequest";
 
 /**
  * Authentication - Login endpoint tests

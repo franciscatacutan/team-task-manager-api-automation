@@ -1,10 +1,10 @@
 import { test, expect } from "../../../src/fixtures/apiFixtures";
 import { UserRole } from "../../../src/models/auth/UserRole";
-import { RegisterRequest } from "../../../src/models/auth/RegisterRequest";
+import type { RegisterRequest } from "../../../src/models/auth/RegisterRequest";
 import {
   assertRegisterResponse,
   assertErrorResponse,
-} from "../../../src/utils/assertions";
+} from "../../../src/assertions/apiAssertions";
 
 function uniqueEmail(): string {
   const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;

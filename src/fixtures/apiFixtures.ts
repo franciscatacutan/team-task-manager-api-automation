@@ -1,4 +1,4 @@
-import { test as base, APIRequestContext } from "@playwright/test";
+import { test as base } from "@playwright/test";
 import { AuthClient } from "../api/AuthClient";
 import { UsersClient } from "../api/UsersClient";
 
@@ -8,17 +8,10 @@ type ApiFixtures = {
 };
 
 export const test = base.extend<ApiFixtures>({
-  authClient: async (
-    { request }: { request: APIRequestContext },
-    use: (client: AuthClient) => Promise<void>,
-  ) => {
+  authClient: async ({ request }, use) => {
     await use(new AuthClient(request));
   },
-
-  usersClient: async (
-    { request }: { request: APIRequestContext },
-    use: (client: UsersClient) => Promise<void>,
-  ) => {
+  usersClient: async ({ request }, use) => {
     await use(new UsersClient(request));
   },
 });

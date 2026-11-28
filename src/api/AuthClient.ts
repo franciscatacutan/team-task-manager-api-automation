@@ -1,55 +1,42 @@
-import { APIResponse } from "@playwright/test";
-import { APIRequestContext } from "@playwright/test";
-import { BaseApiClient } from "./BaseApiClient";
-import { LoginRequest } from "../models/auth/LoginRequest";
-import { RegisterRequest } from "../models/auth/RegisterRequest";
+import type { APIRequestContext, APIResponse } from "@playwright/test";
 import { env } from "../config/env";
+import type { LoginRequest } from "../models/auth/LoginRequest";
+import type { RegisterRequest } from "../models/auth/RegisterRequest";
+import { BaseApiClient } from "./BaseApiClient";
 
-/**
- * AuthClient — all requests to the /api/auth resource.
- *
- * Extends BaseApiClient so Content-Type, Accept, and Authorization
- * are injected automatically. Methods only define endpoint + payload.
- */
 export class AuthClient extends BaseApiClient {
-  constructor(request: APIRequestContext) {
-    super(request, env.apiBaseUrl);
+  constructor(
+    request: APIRequestContext,
+    baseUrl = env.apiBaseUrl,
+    token = "",
+  ) {
+    super(request, baseUrl, token);
   }
 
-  /**
-   * POST /api/auth/login
-   * Returns the raw response — callers assert status and parse the body.
-   */
-  async login(payload: LoginRequest): Promise<APIResponse> {
+  /** Shares this request context's cookies; creates a separate token-scoped client. */
+  withToken(token: string): AuthClient {
+    return new AuthClient(this.request, this.baseUrl, token);
+  }
+
+  login(payload: Partial<LoginRequest>): Promise<APIResponse> {
     return this.post("/api/auth/login", { data: payload });
   }
 
-  /**
-   * POST /api/auth/register
-   * Accepts Partial<> so validation tests can send intentionally incomplete payloads.
-   */
-  async register(
-    payload: RegisterRequest | Partial<RegisterRequest>,
-  ): Promise<APIResponse> {
+  register(payload: Partial<RegisterRequest>): Promise<APIResponse> {
     return this.post("/api/auth/register", { data: payload });
   }
 
-  /**
-   * POST /api/auth/refresh
-   *
-   * FIX: previously passed { headers: { Authorization } } as the data body — meaning
-   * the token was sent as JSON, not as an HTTP header. withToken() now injects
-   * Authorization: Bearer correctly into the request options.
-   */
-  async refreshToken(token: string): Promise<APIResponse> {
-    return this.withToken(token).post("/api/auth/refresh");
+  registrationPolicy(): Promise<APIResponse> {
+    return this.get("/api/auth/registration");
   }
 
-  /**
-   * POST /api/auth/logout
-   * Invalidates the current session. Requires a valid Bearer token.
-   */
-  async logout(token: string): Promise<APIResponse> {
-    return this.withToken(token).post("/api/auth/logout");
+  /** The request context retains the refresh cookie issued by login/registration. */
+  refreshToken(origin = env.appBaseUrl): Promise<APIResponse> {
+    return this.post("/api/auth/refresh", { headers: { Origin: origin } });
+  }
+
+  /** Revokes the session identified by this client's bearer token or refresh cookie. */
+  logout(origin = env.appBaseUrl): Promise<APIResponse> {
+    return this.post("/api/auth/logout", { headers: { Origin: origin } });
   }
 }

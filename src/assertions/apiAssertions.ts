@@ -1,6 +1,7 @@
-import { APIResponse, expect } from "@playwright/test";
-import { AuthResponse } from "../models/auth/AuthResponse";
-import { ErrorResponse } from "../models/common/ErrorResponse";
+import type { APIResponse } from "@playwright/test";
+import { expect } from "@playwright/test";
+import type { AuthResponse } from "../models/auth/AuthResponse";
+import type { ErrorResponse } from "../models/common/ErrorResponse";
 
 export async function assertAuthResponse(
   response: APIResponse,
