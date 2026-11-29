@@ -59,6 +59,19 @@ on:
           - archival
           - api-regression
 
+      task_checkpoint:
+        description: Run a Tasks checkpoint against the configured test environment
+        type: choice
+        default: none
+        options:
+          - none
+          - creation
+          - viewing
+          - updating
+          - status
+          - archival
+          - api-regression
+
 permissions:
   contents: read
 
@@ -82,7 +95,7 @@ jobs:
       - run: npm run check
 
   live-tests:
-    if: github.event_name == 'workflow_dispatch' && (inputs.run_login_tests || inputs.run_registration_tests || inputs.run_session_tests || inputs.run_team_tests || inputs.run_membership_tests || inputs.run_member_role_tests || inputs.run_invitation_tests || inputs.run_ownership_tests || inputs.project_checkpoint == 'creation' || inputs.project_checkpoint == 'viewing' || inputs.project_checkpoint == 'updating' || inputs.project_checkpoint == 'archival' || inputs.project_checkpoint == 'api-regression')
+    if: github.event_name == 'workflow_dispatch' && (inputs.run_login_tests || inputs.run_registration_tests || inputs.run_session_tests || inputs.run_team_tests || inputs.run_membership_tests || inputs.run_member_role_tests || inputs.run_invitation_tests || inputs.run_ownership_tests || inputs.project_checkpoint == 'creation' || inputs.project_checkpoint == 'viewing' || inputs.project_checkpoint == 'updating' || inputs.project_checkpoint == 'archival' || inputs.project_checkpoint == 'api-regression' || inputs.task_checkpoint == 'creation' || inputs.task_checkpoint == 'viewing' || inputs.task_checkpoint == 'updating' || inputs.task_checkpoint == 'status' || inputs.task_checkpoint == 'archival' || inputs.task_checkpoint == 'api-regression')
     needs: quality
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -175,6 +188,36 @@ jobs:
         run: npm run test:projects:api
         env:
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/projects-api
+      - name: Task creation checkpoint
+        if: inputs.task_checkpoint == 'creation'
+        run: npm run test:task-creation
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/task-creation
+      - name: Task viewing checkpoint
+        if: inputs.task_checkpoint == 'viewing'
+        run: npm run test:task-view
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/task-view
+      - name: Task update checkpoint
+        if: inputs.task_checkpoint == 'updating'
+        run: npm run test:task-update
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/task-update
+      - name: Task status checkpoint
+        if: inputs.task_checkpoint == 'status'
+        run: npm run test:task-status
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/task-status
+      - name: Task archive checkpoint
+        if: inputs.task_checkpoint == 'archival'
+        run: npm run test:task-archive
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/task-archive
+      - name: Tasks API regression
+        if: inputs.task_checkpoint == 'api-regression'
+        run: npm run test:tasks:api
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/tasks-api
       - uses: actions/upload-artifact@v7.0.2
         if: ${{ !cancelled() }}
         with:

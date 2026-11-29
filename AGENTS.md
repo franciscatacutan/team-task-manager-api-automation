@@ -2,7 +2,7 @@
 
 ## Purpose and scope
 
-This repository contains the Playwright and TypeScript API automation framework for Team Task Manager. Build reliable, maintainable tests that verify the application's agreed behavior.
+This repository contains the Playwright and TypeScript API and browser automation framework for Team Task Manager. Build reliable, maintainable tests that verify the application's agreed behavior.
 
 Work in this checkout. Read related backend and shared infrastructure code when needed to understand contracts and tooling. Keep changes in other repositories within the user's requested scope.
 
@@ -33,7 +33,7 @@ Work in this checkout. Read related backend and shared infrastructure code when 
 - Complete and verify the agreed milestone, update relevant documentation and Graphify when needed, then summarize its status before moving to the next milestone.
 - Treat a completed milestone as a commit/push review point. A plan that mentions committing or pushing is not authorization to perform either; wait for an explicit instruction.
 
-- Before entering a different feature area, announce the boundary and confirm the branch with the user. Core Teams coverage is complete. The approved branch is feature/project-automation. Creation, viewing, updates and archival are committed. Core Projects review is complete: 112 API + 35 UI scenarios passed with deferred cases documented. Stop at the user's final commit/PR review point. Do not begin Tasks or expand into deferred features until the user approves the next milestone and branch. Track status and deferred cases in docs/TEST_PLAN.md.
+- Before entering a different feature area, announce the boundary and confirm the branch with the user. Core Teams, Projects and Tasks review is complete. Tasks on feature/task-automation is verified: 238 API + 52 UI. Stop for the user's final commit/PR review before another feature or deferred cross-feature work. Track evidence and deferred cases in docs/TEST_PLAN.md.
 
 ## Architecture and organization
 
@@ -81,3 +81,7 @@ Work in this checkout. Read related backend and shared infrastructure code when 
 - Do not treat Playwright execution as proof of TypeScript type correctness. Use an available type-checking tool when relevant, and report if the project lacks one.
 - Report what changed, why, the checks actually run, their outcomes, and any unresolved limitations. Never describe an unexecuted check as passing.
 - Keep changes focused. Avoid unrelated refactoring, dependency upgrades, or framework replacement.
+
+## Current checkpoint status
+
+Core Tasks review is complete on feature/task-automation: all 238 API + 52 Chromium UI scenarios passed with zero retries/skips. Creation is committed as 297e5b8, viewing as 89764c7, updates as 7bff89c, status as e09775d and archival as a637ddb. Final review adds one regular-USER/team-OWNER lifecycle check and the full Tasks API command/workflow selection. Static/workflow/schema probes, report privacy and scoped cleanup passed. No application source changed. Stop for the user's final commit/PR review before another milestone. Parent cascades, My Work, comments/activity and other cross-feature work remain deferred. Evidence and commands are in docs/TEST_PLAN.md and README.md.

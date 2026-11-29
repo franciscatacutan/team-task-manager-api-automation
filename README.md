@@ -12,6 +12,8 @@ Registration was also verified locally on 2026-11-28: 48 API scenarios and 12 UI
 
 The core Projects milestone on feature/project-automation is complete: 112 API + 35 Chromium UI scenarios passed on 2026-11-29. Final review closed a regular-user owner coverage gap and fixed assertion, report-retention and navigation-timing issues. Ready for the user's final commit/PR review; see [the milestone checklist](docs/TEST_PLAN.md).
 
+Core Tasks review on feature/task-automation is also complete: **238 API + 52 Chromium UI scenarios passed on 2026-11-29**. The final review and current evidence are recorded at the end of this README and in [the milestone checklist](docs/TEST_PLAN.md).
+
 ## Requirements and installation
 
 Use Node.js 24 LTS (24.15 or later within major 24) and npm 11. The verified local version is recorded in .node-version; CI reads that file. Dependencies are pinned in package.json and package-lock.json.
@@ -419,6 +421,36 @@ FRAMEWORK-004 records the report-retention fix. Default execution and discovery 
 
 Deferred from this core milestone: completion warning/confirmation with open tasks and changing task counts; task-dependent archival cascades; project activity feeds, Insights and operational logs; concurrency/load, elapsed-session and environment-profile variants; additional browser engines. These are follow-up scope, not covered by the 147 scenarios. No application change, agent commit/push, or PR creation was performed. The milestone is ready for the user's final commit and PR review before choosing another feature/branch.
 
+## Task creation checkpoint
+
+Current branch: feature/task-automation. Creation is complete: **53 API + 12 Chromium UI scenarios passed on 2026-11-29**. Viewing, editing, status changes and archival remain separate commit checkpoints.
+
+- npm run test:task-creation:api runs the 53 task-creation API scenarios.
+- npm run test:task-creation:ui runs the 12 browser scenarios in two fresh-worker batches.
+- npm run test:task-creation runs API creation followed by both browser batches.
+
+Task creation requires a priority, active team-member assignee and both planning dates; support is optional and must differ from the assignee. Team OWNER/ADMIN membership controls creation. Names trim to 1-100 characters; descriptions allow 2000. Task numbers are project-scoped and repeated names are allowed. Client, models, runtime assertions, fixtures, TaskData and TaskCreationPage follow the existing responsibility boundaries. Read/list/archive support persistence checks and scoped teardown here; they are not standalone viewing/archival coverage.
+
+The browser runner uses two processes to stay within the default login limit per disposable owner. Its HTML reports default to playwright-report/task-creation-ui/form and playwright-report/task-creation-ui/workflow. If PLAYWRIGHT_HTML_OUTPUT_DIR is set, form/workflow are subfolders of that directory. Reports from a direct focused Playwright command use the configured output directory normally. A broad direct run of every browser creation case may hit the login budget; use the npm checkpoint command for full execution. Failed worker restarts can also exhaust registration limits: investigate the first failure before rerunning, without disabling server protection. For diagnosis, pass --max-failures=1.
+
+The final 65 scenarios passed with zero retries/skips; static checks, workflow parsing, runtime-contract probes and final report privacy checks passed. A read-only cleanup audit found no active generated users/teams/projects/tasks among 183 recent teams, 185 projects and 70 retained tasks. Final reports: playwright-report/task-creation-api and the form/workflow folders above. Full evidence and deferred scope are in docs/TEST_PLAN.md. No application code is changed. The manual CI input task_checkpoint=creation selects this checkpoint; remote CI results are not implied by local runs.
+
+## Task viewing checkpoint
+
+View Tasks API/UI is complete on feature/task-automation after creation commit 297e5b8: **42 API + 10 Chromium UI scenarios passed on 2026-11-29**, with zero retries/skips. All 53 existing creation API scenarios also passed. Commands: npm run test:task-view:api, npm run test:task-view:ui and npm run test:task-view. The manual CI selection task_checkpoint=viewing runs this checkpoint. It covers scoped task lists and details, search, populated status/priority/assignment filters, overdue behavior, sorting, pagination and history visibility. Status changes and archival only prepare read fixtures; their workflows remain later milestones. Standalone My Work, comments/activity and board movement are deferred.
+
+taskViewFixtures owns a populated catalog through the existing TaskData/ProjectData lifecycle. taskSeedCount changes its size (15 in pagination; zero for empty states); the default four tasks exercise different priorities, assignments and statuses. TaskViewPage owns browser locators/actions, and TasksClient serializes status/priority arrays and the assignee lookup endpoint. Runtime collection checks validate task pages and assignee pages. Terminal browser error states allow bounded application read retries; this does not enable Playwright retries or replace the expected unavailable/error state. On failure, viewing fixtures attach only request paths/statuses, excluding headers, bodies and query values.
+
+Final reports: playwright-report/task-view-api, playwright-report/task-view-ui and playwright-report/task-view-creation-regression-api. Static/workflow checks, collection-contract probes and report privacy scans passed. A read-only audit found no active generated users/teams/projects/tasks across 129 recent teams, 130 projects and 282 retained tasks; its session was revoked. Full evidence is in docs/TEST_PLAN.md. No application code changed; remote CI execution is not claimed. Viewing was subsequently committed as 89764c7; update verification is recorded below.
+
+## Task update checkpoint
+
+Update Tasks API/UI is complete on feature/task-automation after viewing commit 89764c7: **52 API + 10 Chromium UI scenarios passed on 2026-11-29**, with zero retries/skips. Commands: npm run test:task-update:api, npm run test:task-update:ui and npm run test:task-update. The manual CI selection task_checkpoint=updating runs the same checkpoint. Details, priority, planning dates, assignee/support and their permissions belong here. Status transitions and archival workflows remain separate checkpoints. New scenarios reuse disposable team/project/task ownership and existing runtime response checks; application fixes remain outside this work.
+
+taskUpdateFixtures provides a fresh persisted editableTask and editSupportId; customize their seed when a scenario needs a different starting state. TaskUpdatePage composes TaskViewPage and adds focused text, priority, date and assignment actions. TasksClient owns PATCH details/assignee/support and DELETE support calls; UpdateTaskPayload distinguishes omitted/null preservation from clearing a description. Tests verify persisted side effects and rollback, including regular-user team management and current-session demotion. Status transitions and archival workflows remain the next separate checkpoints.
+
+Final reports: playwright-report/task-update-api and playwright-report/task-update-ui. Static/workflow checks and both report privacy scans passed. A read-only audit found zero active generated users/teams/projects/tasks among 63 recent teams, 63 projects and 64 retained tasks; its session was revoked. No new application defect was confirmed. Creation/viewing results in earlier sections were not rerun here. Full evidence and deferred scope are in docs/TEST_PLAN.md. Updates were subsequently committed as 7bff89c; Task Status is the next approved checkpoint below.
+
 ## Organization and conventions
 
 ```text
@@ -436,9 +468,12 @@ tests/
   api/auth/        Authentication API scenarios
   api/teams/       Team lifecycle API scenarios
   api/projects/    Project creation, viewing, update and archive API scenarios
+  api/tasks/       Task creation API scenarios
   ui/auth/         Authentication browser scenarios
   ui/teams/        Team lifecycle browser scenarios
   ui/projects/     Project creation, viewing, update and archive browser scenarios
+  ui/tasks/        Task creation browser scenarios
+scripts/           Focused execution orchestration for server budgets
 playwright.config.ts
 eslint.config.mjs
 tsconfig.json
@@ -486,3 +521,71 @@ The allowlist covers tracked source, fixtures, test code, and selected configura
 ## Working agreements
 
 Read AGENTS.md before making changes. Update documentation when commands, configuration, structure, or workflows change, and refresh Graphify when indexed code changes. Do not commit or push without explicit user instructions.
+
+## Task status checkpoint
+
+Task Status API/UI is the approved checkpoint on feature/task-automation after update commit 7bff89c. **64 API + 11 Chromium UI scenarios passed on 2026-11-29**, with zero retries/skips. All 42 existing viewing API scenarios also passed; the keyboard scenario passed a targeted run and two additional fresh-worker repetitions alongside the full suite. Stop for the user's commit before standalone archival.
+
+```powershell
+npm run test:task-status:api
+npm run test:task-status:ui
+npm run test:task-status
+```
+
+The manual CI input task_checkpoint=status selects the same tests. API checks cover the complete six-state transition matrix, lifecycle dates, persisted filters, invalid documents/scopes and current-session authorization. UI checks cover selectors and keyboard/pointer board movement, modal/filter refresh, real recovery after a simulated failure, pending locking and role-based visibility. TaskStatusPage composes TaskViewPage; taskStatusFixtures seeds a persisted initial state through the public API and reuses owned project/account teardown.
+
+Only live states are seeded: TODO, IN_PROGRESS, IN_REVIEW, ON_HOLD, DONE and CANCELLED. CANCELLED is terminal; DONE can reopen only to IN_REVIEW or ON_HOLD. TODO and legacy DELETED are forbidden destinations; DELETED is retained for compatibility and archival is a separate operation. A first move to IN_PROGRESS records start time once; DONE records completion and reopening clears it. The public task DTO does not expose completedBy or statusChangedAt, so activity attribution remains follow-up scope.
+
+A successful combined run creates seven disposable accounts. Seven owner UI scenarios plus provisioning use the default eight-login identity budget exactly; other roles use separate identities. Registration and shared cleanup/observer budgets also span nearby runs. Diagnose with --max-failures=1 and honor the server window before rerunning; do not relax limits or add automatic test retries. Board actions wait for independently loaded column skeletons to disappear before measuring drag targets.
+
+Final reports: playwright-report/task-status-api, task-status-ui, task-status-view-regression-api, task-status-ui-keyboard and task-status-ui-keyboard-repeat. All five report privacy scans passed. A read-only cleanup audit found zero active generated users/teams/projects/tasks among 139 recent teams, 139 projects and 229 retained tasks; its session was revoked. Static/workflow checks passed. No application code changed. The pending-save request-arrival race is resolved in automation (FRAMEWORK-006); earlier keyboard intermittency remains an unconfirmed investigation (NOTE-003), with four post-resume passes and no claimed application fix. Full evidence and deferred scope are in docs/TEST_PLAN.md. Stop here for the user's status commit before archival.
+
+## Task archival checkpoint
+
+Task Archival API/UI is complete on feature/task-automation after status commit e09775d: **26 API + 9 Chromium UI scenarios passed on 2026-11-29**, with zero retries/skips. Stop for the user's archive commit before the final Tasks review.
+
+```powershell
+npm run test:task-archive:api
+npm run test:task-archive:ui
+npm run test:task-archive
+```
+
+The manual CI input task_checkpoint=archival selects the same checkpoint. TaskArchivePage composes TaskViewPage; taskArchiveFixtures reuses statusTask, initialTaskStatus and support-viewer options without creating a populated viewing catalog. assertTaskArchived validates an empty HTTP 204 using the status/body methods shared by API and browser responses. TasksClient already owns the scoped DELETE request. Existing response parsers and dependencies remain unchanged.
+
+Archival records deletedAt/deletedBy and readOnly while preserving workflow status, public lifecycle dates, planning and assignments. Tests cover all six live states, repeat rejection, read-only writes, visibility filters, name reuse/numbering and unchanged siblings/active parents. Team OWNER/ADMIN membership is required; task assignment and global administration alone do not grant archival. Assignees/support cannot expose archived history, while global observers may read it. Demotion is checked through the same session. Parent cascades and cross-feature follow-ups remain deferred.
+
+Browser scenarios cover page redirect, board-modal closure and refreshed filters, cancellation, reload/history, DONE/CANCELLED preservation, archived badges/disabled drag handles, role-based controls and simulated 503 recovery with a real gated retry. A normal combined run provisions seven disposable accounts. Five owner UI scenarios plus provisioning use six owner logins, within the default eight-per-identity window. Nearby runs share registration and cleanup/observer limits; honor server windows and use --max-failures=1 for diagnosis.
+
+Final reports: playwright-report/task-archive-api and playwright-report/task-archive-ui. Static/workflow checks and both report privacy scans passed. A read-only audit found zero active generated users/teams/projects/tasks among 64 teams, 66 projects and 69 retained task records; its session was revoked. No new application defect was confirmed and no application code changed. Earlier suites were not rerun in this checkpoint; the final Tasks review remains next, after the user's commit. Full evidence and deferred scope are in docs/TEST_PLAN.md.
+
+## Tasks: final review
+
+Core Tasks coverage is complete on feature/task-automation, verified locally on 2026-11-29:
+
+| Coverage                          | API | Chromium UI |
+| --------------------------------- | --: | ----------: |
+| Creation                          |  53 |          12 |
+| Viewing/search                    |  42 |          10 |
+| Details/assignments               |  52 |          10 |
+| Workflow status/board movement    |  64 |          11 |
+| Archival/read-only                |  26 |           9 |
+| Regular USER team OWNER lifecycle |   1 |           — |
+| Total                             | 238 |          52 |
+
+All 290 scenarios passed with zero retries/skips in the final saved runs. The review adds one global USER/team OWNER lifecycle through a single session, keeping that owner unassigned so management rights cannot be confused with assignment rights. Existing per-endpoint coverage remains active. No application source or dependency changed. Ready for the user's final commit/PR review; stop before another feature milestone.
+
+```powershell
+npm run test:tasks:api
+npm run test:task-creation:ui
+npm run test:task-view:ui
+# Honor the server authentication/registration window before continuing:
+npm run test:task-update:ui
+npm run test:task-status:ui
+npm run test:task-archive:ui
+```
+
+Do not combine all Tasks UI files into one owner worker. Creation already uses two processes to stay within the default eight-login identity budget; separate commands give other checkpoints fresh owners. A complete review provisions 27 disposable registrations and uses shared cleanup/observer accounts across checkpoints, so stagger the groups above across server windows. No server limits or Playwright retries were relaxed. The new manual CI selection task_checkpoint=api-regression runs the complete Tasks API suite; a remote result is not implied by local verification.
+
+Final report folders: playwright-report/tasks-review-api, tasks-review-creation-ui/form, tasks-review-creation-ui/workflow, tasks-review-view-ui, tasks-review-update-ui, tasks-review-status-ui and tasks-review-archive-ui. All seven privacy scans passed, and discovery preserved their files byte for byte. Static/workflow checks and existing task/page schema probes passed. A read-only audit found zero active generated users/teams/projects/tasks among 301 teams, 303 projects and 389 retained tasks; its session was revoked.
+
+The keyboard target check passed after adding a post-pickup layout-stability wait in TaskStatusPage (FRAMEWORK-007). NOTE-003 retains its original failure evidence; no application fix is claimed. Teams BUG-001 and name-policy questions were not retested here. Deferred work includes parent cascades, task-dependent project completion, My Work, comments/activity, concurrency/load, elapsed/environment variants and other browser engines. No new feature, agent commit/push or PR creation was started. Full evidence is in docs/TEST_PLAN.md.

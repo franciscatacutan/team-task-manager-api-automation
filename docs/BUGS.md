@@ -69,3 +69,26 @@ Record observed application defects here, including reproduction steps, expected
 - Observed: the update-status scenario intermittently reached /login after a full list reload was immediately followed by another page.goto. The app refreshes authentication during bootstrap; interrupting that initialization is a likely trigger, not a confirmed application defect.
 - Fix: wait for the project card after reload and open it with normal client-side navigation. The persisted Completed assertion remains unchanged; no retries or sleeps were added.
 - Verification: all nine update UI scenarios passed after the change; the regenerated report passed its privacy scan. Application code was not changed.
+
+## FRAMEWORK-006 — Pending board feedback precedes request interception
+
+- Status: Resolved in automation on 2026-11-29.
+- Observed: the board displays pending feedback and disables handles before its deferred movement callback reaches the intercepted PATCH. A synchronous counter assertion saw zero requests while the UI was already pending.
+- Fix: bounded polling waits for exactly one intercepted request before duplicate keyboard input is attempted. The controlled request gate is always released in finally; persisted TODO is checked before release and IN_PROGRESS after confirmation.
+- Verification: all 11 Task Status UI scenarios passed without retries/skips, including one-request pending locking and real recovery after a simulated 503. Report: playwright-report/task-status-ui. No application source changed.
+
+## NOTE-003 — Earlier intermittent keyboard board target selection
+
+- Status: Mitigated in automation during final Tasks review on 2026-11-29; monitor subsequent runs. No application defect or deeper root cause is confirmed.
+- Scenario: tests/ui/tasks/task-status.spec.ts, keyboard board movement can be cancelled then confirmed with persisted status. Pick up a TODO task with Space, then press ArrowRight; the expected target is In Progress.
+- Earlier observation: the live region sometimes remained Current status To Do and the expected target announcement timed out. One earlier geometry diagnostic passed. Independently loaded columns and sensor/layout timing were investigated; loading-placeholder and pickup-state waits were added, but no root cause was established.
+- Earlier status-checkpoint evidence: four post-resume executions passed (one targeted, one in the complete 11-case suite, and two fresh-worker repetitions), with unchanged target/persistence assertions, zero Playwright retries and no fixed sleeps. Reports: playwright-report/task-status-ui, task-status-ui-keyboard and task-status-ui-keyboard-repeat. Earlier failed keyboard report folders were replaced by later verification runs.
+- Follow-up: monitor subsequent runs; if it recurs, use the geometry-only task-board-geometry attachment to distinguish browser sensor readiness from application collision/scroll behavior. The test remains active and failure assertions are unchanged. No application fix or resolved root cause is claimed.
+- Final review evidence: the failure recurred and its geometry showed native horizontal scrolling with an unchanged drag transform. The test now waits for stable post-pickup layout (FRAMEWORK-007); targeted and full status UI verification passed. Original failure: playwright-report/tasks-review-keyboard-before. Verification: tasks-review-keyboard-check and tasks-review-status-ui. Assertions remain unchanged and no application source was edited.
+
+## FRAMEWORK-007 — Keyboard input before stable drag activation
+
+- Status: Mitigated in automation on 2026-11-29.
+- Evidence: the first ArrowRight sometimes caused native horizontal scrolling while the drag overlay transform stayed at zero. The board pickup state rendered, but the sensor defers keyboard-listener registration. This supports an activation-timing explanation; it does not prove every underlying timing cause.
+- Change: TaskStatusPage.pickUp waits for post-activation layout stability using Playwright scrollIntoViewIfNeeded before the next key. The initial cancellation sequence and confirmed movement use the same action. No fixed sleep, event injection, automatic retry or weaker assertion was introduced.
+- Verification: the targeted keyboard scenario and all 11 status UI cases passed after the change; the full review has 238 API + 52 UI passes with zero retries/skips in its final saved runs. The prior failure report is retained separately. No application fix is claimed; keep monitoring NOTE-003.
