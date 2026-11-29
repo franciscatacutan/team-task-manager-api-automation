@@ -10,6 +10,8 @@ Verified locally on 2026-11-28 against API http://localhost:8080 and frontend ht
 
 Registration was also verified locally on 2026-11-28: 48 API scenarios and 12 UI scenarios passed, with no retries or skips. The 32 login scenarios were rerun and still pass after shared-helper changes. A read-only cleanup audit found zero active accounts in the generated registration namespace. The selected app reports openRegistration=true. Registration test accounts are archived in teardown and their sessions are revoked; archived rows intentionally remain. Valid invitation redemption is now covered by the Teams invitation milestone. Closed-registration backend enforcement, elapsed-token expiry and rate-limit scenarios remain planned work. Use an isolated test database for repeatable data retention.
 
+The core Projects milestone on feature/project-automation is complete: 112 API + 35 Chromium UI scenarios passed on 2026-11-29. Final review closed a regular-user owner coverage gap and fixed assertion, report-retention and navigation-timing issues. Ready for the user's final commit/PR review; see [the milestone checklist](docs/TEST_PLAN.md).
+
 ## Requirements and installation
 
 Use Node.js 24 LTS (24.15 or later within major 24) and npm 11. The verified local version is recorded in .node-version; CI reads that file. Dependencies are pinned in package.json and package-lock.json.
@@ -52,48 +54,61 @@ Refresh uses the cookie stored by the API request context, plus the configured f
 
 ## Commands
 
-| Command                       | Purpose                                                                      |
-| ----------------------------- | ---------------------------------------------------------------------------- |
-| npm run check                 | Type checking, linting, and formatting verification; no application requests |
-| npm run typecheck             | TypeScript validation without generated JavaScript                           |
-| npm run lint                  | ESLint, including promise handling and type-only imports                     |
-| npm run lint:fix              | Apply supported lint fixes                                                   |
-| npm run format                | Format project files with Prettier                                           |
-| npm run format:check          | Verify formatting without rewriting files                                    |
-| npm run test:list             | Discover configured tests without executing them                             |
-| npm run test:login:api        | Execute only the 21 login API scenarios                                      |
-| npm run test:login:ui         | Execute only the 11 login UI scenarios                                       |
-| npm run test:login            | Execute the combined login milestone                                         |
-| npm run test:registration:api | Execute the 48 registration API scenarios                                    |
-| npm run test:registration:ui  | Execute the 12 registration UI scenarios                                     |
-| npm run test:registration     | Execute the combined registration milestone                                  |
-| npm run test:sessions:api     | Execute the 21 session and access-validation API scenarios                   |
-| npm run test:sessions:ui      | Execute the 6 session/logout UI scenarios                                    |
-| npm run test:sessions         | Execute the combined session/logout milestone                                |
-| npm run test:teams:api        | Execute the 30 team lifecycle API scenarios                                  |
-| npm run test:teams:ui         | Execute the 8 team lifecycle UI scenarios                                    |
-| npm run test:teams            | Execute the combined team lifecycle milestone                                |
-| npm run test:membership:api   | Execute the 31 member-management API scenarios                               |
-| npm run test:membership:ui    | Execute the 9 member-management UI scenarios                                 |
-| npm run test:membership       | Execute the combined member-management milestone                             |
-| npm run test:member-roles:api | Execute the 20 member-role API scenarios                                     |
-| npm run test:member-roles:ui  | Execute the 8 member-role UI scenarios                                       |
-| npm run test:member-roles     | Execute the combined member-role milestone                                   |
-| npm run test:invitations:api  | Execute the 21 invitation API scenarios                                      |
-| npm run test:invitations:ui   | Execute the 8 invitation UI scenarios                                        |
-| npm run test:invitations      | Execute invitation API and UI scenarios                                      |
-| npm run test:ownership:api    | Execute the 10 ownership API scenarios                                       |
-| npm run test:ownership:ui     | Execute the 6 ownership UI scenarios                                         |
-| npm run test:ownership        | Execute ownership API and UI scenarios                                       |
-| npm run test:api              | Execute API specs                                                            |
-| npm run test:ui               | Execute Chromium browser specs                                               |
-| npm run test:interactive      | Open Playwright's interactive runner for either project                      |
-| npm run test:headed           | Execute tests with visible browser windows where applicable                  |
-| npm test                      | Execute all configured projects                                              |
-| npm run report                | Open the latest HTML report                                                  |
-| npm run graphify:index        | Refresh this checkout's shared Graphify index                                |
+| Command                           | Purpose                                                                      |
+| --------------------------------- | ---------------------------------------------------------------------------- |
+| npm run check                     | Type checking, linting, and formatting verification; no application requests |
+| npm run typecheck                 | TypeScript validation without generated JavaScript                           |
+| npm run lint                      | ESLint, including promise handling and type-only imports                     |
+| npm run lint:fix                  | Apply supported lint fixes                                                   |
+| npm run format                    | Format project files with Prettier                                           |
+| npm run format:check              | Verify formatting without rewriting files                                    |
+| npm run test:list                 | Discover configured tests without executing them                             |
+| npm run test:login:api            | Execute only the 21 login API scenarios                                      |
+| npm run test:login:ui             | Execute only the 11 login UI scenarios                                       |
+| npm run test:login                | Execute the combined login milestone                                         |
+| npm run test:registration:api     | Execute the 48 registration API scenarios                                    |
+| npm run test:registration:ui      | Execute the 12 registration UI scenarios                                     |
+| npm run test:registration         | Execute the combined registration milestone                                  |
+| npm run test:sessions:api         | Execute the 21 session and access-validation API scenarios                   |
+| npm run test:sessions:ui          | Execute the 6 session/logout UI scenarios                                    |
+| npm run test:sessions             | Execute the combined session/logout milestone                                |
+| npm run test:teams:api            | Execute the 30 team lifecycle API scenarios                                  |
+| npm run test:teams:ui             | Execute the 8 team lifecycle UI scenarios                                    |
+| npm run test:teams                | Execute the combined team lifecycle milestone                                |
+| npm run test:membership:api       | Execute the 31 member-management API scenarios                               |
+| npm run test:membership:ui        | Execute the 9 member-management UI scenarios                                 |
+| npm run test:membership           | Execute the combined member-management milestone                             |
+| npm run test:member-roles:api     | Execute the 20 member-role API scenarios                                     |
+| npm run test:member-roles:ui      | Execute the 8 member-role UI scenarios                                       |
+| npm run test:member-roles         | Execute the combined member-role milestone                                   |
+| npm run test:invitations:api      | Execute the 21 invitation API scenarios                                      |
+| npm run test:invitations:ui       | Execute the 8 invitation UI scenarios                                        |
+| npm run test:invitations          | Execute invitation API and UI scenarios                                      |
+| npm run test:ownership:api        | Execute the 10 ownership API scenarios                                       |
+| npm run test:ownership:ui         | Execute the 6 ownership UI scenarios                                         |
+| npm run test:ownership            | Execute ownership API and UI scenarios                                       |
+| npm run test:project-creation:api | Execute the 29 project creation API scenarios                                |
+| npm run test:project-creation:ui  | Execute the 9 project creation UI scenarios                                  |
+| npm run test:project-creation     | Execute the combined project creation checkpoint                             |
+| npm run test:project-view:api     | Execute the 22 project viewing API scenarios                                 |
+| npm run test:project-view:ui      | Execute the 9 project viewing UI scenarios                                   |
+| npm run test:project-view         | Execute only the combined project viewing checkpoint                         |
+| npm run test:project-update:api   | Execute the 44 project update API scenarios                                  |
+| npm run test:project-update:ui    | Execute the 9 project update UI scenarios                                    |
+| npm run test:project-update       | Execute only the combined project update checkpoint                          |
+| npm run test:project-archive:api  | Execute the 16 project archive API scenarios                                 |
+| npm run test:project-archive:ui   | Execute the 8 project archive UI scenarios                                   |
+| npm run test:project-archive      | Execute only the combined project archive checkpoint                         |
+| npm run test:projects:api         | Execute all 112 Projects API scenarios, including owner lifecycle            |
+| npm run test:api                  | Execute API specs                                                            |
+| npm run test:ui                   | Execute Chromium browser specs                                               |
+| npm run test:interactive          | Open Playwright's interactive runner for either project                      |
+| npm run test:headed               | Execute tests with visible browser windows where applicable                  |
+| npm test                          | Execute all configured projects                                              |
+| npm run report                    | Open the latest HTML report                                                  |
+| npm run graphify:index            | Refresh this checkout's shared Graphify index                                |
 
-The old test:ui command opened the interactive runner; that behavior is now test:interactive. The UI project contains login, registration, and session/logout scenarios.
+The old test:ui command opened the interactive runner; that behavior is now test:interactive. The UI project contains authentication, Teams, and project creation, viewing, update and archive scenarios.
 
 Run an individual API file:
 
@@ -120,7 +135,7 @@ npm run test:login
 
 Set APP_BASE_URL explicitly to the actual frontend origin; it is also required for trusted-origin session teardown. Set REFRESH_COOKIE_NAME to the selected environment's cookie name (default refresh_token); the app's isolated-stack launcher can customize it. API clients use the direct API origin, while UI teardown uses the frontend's own /api proxy to retain the browser cookie origin. Login fixtures revoke only sessions created within their isolated contexts; they do not create, edit, archive, or delete account records. During initial setup, the missing dedicated USER and ADMIN accounts were provisioned with user authorization using the private .env credentials; those reusable test accounts remain in the local database. Provisioning sessions were revoked.
 
-The verified combined HTML report is available at playwright-report/login/index.html. Open that saved run with npx playwright show-report playwright-report/login. Normal runs without an output override use the standard playwright-report directory and npm run report.
+The original combined login report path was playwright-report/login/index.html. Historical report paths in these checkpoint notes may no longer exist after the discovery overwrite documented in FRAMEWORK-004. Normal runs and discovery now write to playwright-report/latest; npm run report opens that folder. Use explicit checkpoint output folders to retain separate runs.
 
 The backend defaults to eight login attempts per normalized account/client in five minutes. A single combined login run uses at most five regular-user attempts and one per other role; invalid-input cases fail before the credential limiter. Other manual activity and immediate reruns share that server budget. A 429 must be investigated or the server-provided window allowed to expire; do not bypass the limiter or add retries to hide it.
 
@@ -242,7 +257,7 @@ The 503 is an explicitly simulated transport failure; its retry reaches the real
 
 ## Teams invitation and ownership completion
 
-Core Teams coverage is complete on the explicitly approved feature/auth-client branch. See [the Teams checklist and stopping point](docs/TEST_PLAN.md). Stop before Projects or Tasks and confirm their branch before starting them.
+Core Teams coverage is complete on the explicitly approved feature/auth-client branch. See [the Teams checklist and stopping point](docs/TEST_PLAN.md). That checkpoint ended before Projects. The user has since approved feature/project-automation for the Projects checkpoints below.
 
 ```powershell
 npm run test:invitations:api
@@ -261,13 +276,148 @@ npm run test:ownership
 
 Verified locally on 2026-11-29 in separate runs: invitations 21 API + 8 UI passed; ownership 10 API + 6 UI passed. No test retries or skips. The invitation UI report was regenerated after repairing subtitle redaction. Reports: playwright-report/invitations-api, invitations-ui, ownership-api, and ownership-ui. Embedded report checks found no configured secrets, generated passwords, JWTs, or opaque invite credentials. A read-only audit found zero active generated users and zero active automation teams. No application code changed.
 
-The existing archive redirect regression was rerun and still fails as BUG-001; see playwright-report/teams-archive-check and [bug notes](docs/BUGS.md). Earlier team lifecycle, membership, and role results remain their separately recorded runs; this is not a claim that one full Teams/all-project run is green. Projects/Tasks have not been started.
+The existing archive redirect regression was rerun and still fails as BUG-001; see playwright-report/teams-archive-check and [bug notes](docs/BUGS.md). Earlier team lifecycle, membership, and role results remain their separately recorded runs; this is not a claim that one full Teams/all-project run is green. The Projects creation checkpoint below was subsequently approved; Tasks have not been started.
 
 InvitationData revokes pending links on reachable test-owned teams before team archival. A scenario that already archived its team leaves unreachable invitation rows there: the API cannot list/revoke them, and their links are verified unusable. Consumed and archived history remains; no database deletion is performed. RegistrationData archives only its owned signup accounts. Ownership fixtures inspect the final owner and give TeamData that known test-owned actor for cleanup. Cleanup authority can change only for a team created by that fixture, so handoffs still end with an archived team and revoked account sessions.
 
 The invitation milestone uses 19 validated registration attempts per normal combined run (13 API, 6 UI), including worker setup and rejected redemption attempts. Ownership uses eight (four API, four UI). These exceed the default per-client budget when run back-to-back in one five-minute window. Run independently and honor the real server window/Retry-After; do not disable protection or add hidden retries. Select only the intended standalone milestone in manual CI. No remote CI result is claimed.
 
 Deferred outside this core Teams checkpoint: project/task-dependent cascades and handoff, Insights/operational logs, 24-hour elapsed invitation expiry, closed-registration enforcement profiles, and concurrency/load tests. BUG-001 remains an open application defect; FRAMEWORK-001 is resolved in automation. These limitations remain visible in the checklist and bug notes.
+
+## Projects: creation checkpoint
+
+```powershell
+npm run test:project-creation:api
+npm run test:project-creation:ui
+# Alternatively, run both in one report:
+npm run test:project-creation
+```
+
+- API: owner/team-admin creation, identity and lifecycle defaults, persistence, name/description boundaries, Unicode/trim handling, optional fields, calendar/ISO dates, date-order validation, per-team duplicate names, authentication and team permissions.
+- UI: due-date creation and reload persistence, validation/server errors, duplicate feedback and retained drafts, cancellation/reset, date clearing, simulated 503 followed by a real retry, and owner/admin/member/global-observer controls.
+- ProjectsClient owns HTTP calls, projectCreationFixtures reuses disposable membership setup, and ProjectCreationPage owns browser actions. Read/list calls verify creation; archive calls serve teardown. Viewing, updates and archive workflows are covered by their checkpoints below.
+
+Verified locally on 2026-11-29: 29 API and 9 UI scenarios passed in separate focused runs with zero retries or skips. Reports: playwright-report/project-creation-api and playwright-report/project-creation-ui. Embedded report scans found no configured secrets, generated passwords, JWTs, or opaque invitation credentials. Static checks passed. A read-only audit found zero active generated users/automation teams and no active projects among 20 records across 67 recent automation teams. The audit session was revoked. This is not a full regression or remote CI result; BUG-001 remains open in the separate Teams suite.
+
+Creation requires OWNER or ADMIN membership in an active team; global administration alone does not grant creation. The requester becomes project owner and creator, with initial status ACTIVE. Active names are unique within a team ignoring case and surrounding whitespace. The UI requires three characters while the API accepts nonblank one- and two-character names; NOTE-002 records this requirements question.
+
+Calendar due dates use the server planning time zone. Tests assert the returned planning day without assuming the machine time zone; legacy ISO due timestamps and ISO start timestamps retain their instant values. UI creation currently offers only a due-date picker.
+
+ProjectData captures returned keys before assertions and discovers UI-created records only within its unique name namespace. It archives owned projects and confirms archival before parent-team teardown. Teams and disposable accounts are then archived, with account sessions revoked. Archived rows remain; shared role accounts are not mutated.
+
+A successful combined run creates seven disposable accounts (three API actors, plus three UI actors and a UI ADMIN owner). The UI owner uses seven logins including its cleanup session, within the default eight-per-account/five-minute budget. Worker restarts and immediate reruns consume extra attempts; registration also shares the default 20-per-client/five-minute budget with other milestones. Honor actual Retry-After windows and select only the intended checkpoint in CI.
+
+The user committed creation as cb00a19 and subsequently approved viewing below. Update and archive checkpoints are covered below. No Tasks work is included.
+
+## Projects: viewing checkpoint
+
+```powershell
+npm run test:project-view:api
+npm run test:project-view:ui
+# Or run only this checkpoint together:
+npm run test:project-view
+```
+
+- API (22 scenarios): empty/default page metadata, persisted detail consistency, team scoping, name/description/creator searches, creator/status/visibility filters, sorting, pagination and all=true, unsupported sort rejection, owner/member/global-observer reads, unavailable resources, and authentication boundaries.
+- UI (9 scenarios): board/list rendering, descending-first name sorting and toggling, detail navigation/reload, search and filter reset, active/archived visibility, pagination/page size/search reset, empty workspace, simulated list failure with real retry, unavailable/wrong-team URLs, and team-admin/member/global-observer access.
+
+Verified locally on 2026-11-29: all 31 viewing scenarios passed. The 29 creation API scenarios were rerun after extending shared query serialization and also passed (51 API tests in that saved run). Zero test retries or skips. Reports: playwright-report/project-view-api (creation + viewing API) and playwright-report/project-view-ui (viewing UI). npm run check, embedded report privacy checks and workflow YAML validation passed. No remote CI or full-suite result is claimed. BUG-001 remains open in the separate Teams suite; no new application defect was confirmed.
+
+projectViewFixtures seeds disposable catalogs and reuses existing membership/session cleanup. Its foreign-team fixture uses that team's actual owner for project teardown. ProjectViewPage keeps browser navigation and locators separate from spec expectations; card locators use resource keys because archived headings include a badge. No application code changed.
+
+Read permissions follow current workspace policy: members can read active records; nonmembers get 404. Global ADMIN/SUPER_ADMIN observers can read without membership. Owners and team admins can read archived history; regular members cannot reveal it by direct URLs or visibility filters. For regular members, requesting DELETED/ALL still forces active-only list results. Parent-team archival is prepared only for read-policy checks, while archive confirmations and write restrictions remain the later archival checkpoint.
+
+At the viewing checkpoint, status filters used matching ACTIVE and nonmatching ON_HOLD/COMPLETED values. The update checkpoint below now covers populated ON_HOLD/COMPLETED catalogs and their union; no update/status endpoint was part of the earlier viewing commit. Insights, activity feeds, operational logs and Tasks remain outside this viewing checkpoint. Only the list-error recovery test simulates a 503; its retry reads the real server. The app's own read retries are retained, with no Playwright retries or fixed sleeps.
+
+A read-only audit found zero active generated users and automation teams, and no active projects among 163 records across 132 recently created automation teams. The audit session was revoked. Scenario teardown confirms project archival before parent-team cleanup; archived history remains.
+
+A normal standalone combined viewing run uses seven disposable accounts (three API actors, four UI accounts). Six owner UI scenarios plus the owner's cleanup login use seven attempts, within the default eight-per-account/five-minute window. Shared super-admin setup, worker restarts, other milestones and immediate reruns share real server budgets. During development a rerun hit login 429; the subsequent check succeeded after the window cleared. No limits were changed or bypassed. Run checkpoints separately and honor Retry-After.
+
+The user committed viewing as 571c5c1 and approved updates below. The archive checkpoint is now covered after updates.
+
+## Projects: update checkpoint
+
+```powershell
+npm run test:project-update:api
+npm run test:project-update:ui
+# Or run only this checkpoint together:
+npm run test:project-update
+```
+
+- API (44 scenarios): trimmed name/description edits, lengths and short names, partial/null updates, duplicate rollback, ISO/calendar planning dates, explicit due-date clearing, invalid/date-order rollback, all six ACTIVE/ON_HOLD/COMPLETED transitions, lifecycle/completion metadata, repeated/invalid status rejection, populated status filters, and authentication/team/archived-resource write boundaries.
+- UI (9 scenarios): inline edits and reload/list persistence, validation/cancel/duplicate recovery, due-date set/edit/cancel/clear, all six status transitions and refreshed filters, simulated 503 recovery with real retries, blocked inline submission while pending, team-admin editing, and member/global-observer restrictions.
+
+Verified locally on 2026-11-29: 44 update API + 9 update UI scenarios passed. Because scoped cleanup changed, all project API specs were rerun: 95 passed (29 creation + 22 viewing + 44 update). Zero test retries or skips. Reports: playwright-report/project-update-api (all project APIs) and playwright-report/project-update-ui (update UI). Static checks, workflow YAML validation and embedded report privacy checks passed; Graphify refreshed. No remote CI or complete application regression result is claimed. No new application defect was confirmed; the separate Teams BUG-001 remains open.
+
+ProjectsClient exposes the detail and status PATCH endpoints. projectUpdateFixtures prepares one editable project, reuses existing actor/cleanup boundaries, and uses the foreign team's owner for foreign-record teardown. ProjectUpdatePage owns the inline editors, due-date dialog and status selector; the specs keep expected behavior visible.
+
+PATCH semantics follow the current backend contract: omitted fields and null name/description/start retain their values; an empty/whitespace description clears it. Omitted due date keeps the current deadline, while explicit null clears it. Calendar dates use the server planning zone; ISO instants retain their instant values. Failed duplicate/date-order edits roll back all supplied fields. Changes preserve public project key, team, owner, creator and creation/start metadata.
+
+Owners and team admins can write; global administration alone grants observation, not edits. A manager completing a project becomes completedBy without taking ownership. Completing an empty project sets completion metadata; reopening it clears that metadata. Completion warnings, confirmation/cancellation with open tasks, changing task counts and related race cases remain deferred to task-dependent work. No Tasks client or task scenarios were introduced. UI planning changes currently expose only due dates; start-date edits are covered through the API.
+
+FRAMEWORK-002 records the cleanup fix discovered by renaming a project to X. Returned creation keys remain authoritative even after a name change. Search-discovered records without known keys still require the fixture's name namespace. Project archival is verified before parent-team/account teardown; shared role accounts are not mutated. A read-only audit found zero active generated users/automation teams and no active projects among 304 records across 245 recent automation teams. The audit session was revoked; archived history remains.
+
+A normal combined update run uses seven disposable accounts (three API actors and four UI accounts). Six owner UI scenarios plus its cleanup login use seven attempts, within the default eight-per-account/five-minute budget. Immediate reruns and other milestones share server budgets; honor Retry-After and run only the intended checkpoint. The 503 responses are explicitly simulated; subsequent retries reach the real server. The pending-save test releases a real PATCH through a controlled gate without fixed sleeps.
+
+The user committed updates as 0f72285 and approved the archive checkpoint below. No application code changed in the update checkpoint.
+
+## Projects: archive checkpoint
+
+```powershell
+npm run test:project-archive:api
+npm run test:project-archive:ui
+# Or run only this checkpoint together:
+npm run test:project-archive
+```
+
+- API (16 scenarios): exact 204/empty-body success; retained identity, planning and completion metadata; ACTIVE/ON_HOLD/COMPLETED status preservation; active/archived visibility; blocked writes and repeated archival; name reuse; sibling/parent isolation; team-role permissions, demotion and history access; unknown/wrong-team keys; archived parents and authentication.
+- UI (8 scenarios): confirmation/cancel, redirect to the project list, archived board/list history and reload, simulated 503 with a real retry, pending-request controls, retained ON_HOLD/COMPLETED status, archived parent read-only state, and team-admin/member/global-observer access.
+
+Verified locally on 2026-11-29: 16 API + 8 UI passed, with zero test retries/skips. Reports: playwright-report/project-archive-api and playwright-report/project-archive-ui. Static checks, workflow YAML validation and embedded report privacy checks passed; Graphify refreshed. That was the focused archive run; the completed final review is recorded below. No new application defect was confirmed. The separate Teams BUG-001 remains open and was not rerun here.
+
+ProjectArchivePage owns confirmation interactions; projectArchiveFixtures reuses the existing disposable project/actor setup. assertProjectArchived validates HTTP 204 and an empty body; GET/list assertions verify actual retained state. Archive records deletedAt/deletedBy and readOnly without changing business status, creator, owner, planning dates or completion metadata. Other projects and the parent team remain active. Repeated archives and writes to archived records fail without changing history.
+
+Only team OWNER/ADMIN membership grants archival. Global administration alone permits history reads; project ownership alone does not permit archival after a manager is demoted. Regular members/nonmembers cannot read archived details, and demotion immediately revokes manager history access. The UI checks disabled name/description fields and absence of due-date, status, archive and task-creation controls after archival. Task-dependent cascade checks, completion warnings with open tasks, activity/Insights/operational logs and concurrency races remain deferred; these archive scenarios use empty projects.
+
+A read-only audit found zero active generated users and automation teams, and no active projects among 143 records across 135 recent automation teams. The audit session was revoked. Teardown uses only owned keys/namespaces, verifies project archival, then archives parent teams/accounts and revokes sessions. Archived history remains; shared role accounts are not mutated.
+
+A successful combined archive run creates seven disposable accounts (three API actors plus four UI accounts). Five owner UI scenarios plus its cleanup login use six attempts, within the default eight-per-account/five-minute budget. Other milestones and immediate reruns share server budgets; honor Retry-After. The recovery scenario simulates only its initial 503, then releases a real DELETE through a controlled gate without fixed sleeps.
+
+The user committed archival as be1fcd8 and approved final review below. No application code changed in the archive checkpoint.
+
+## Projects: final review
+
+Core Projects coverage is complete on feature/project-automation, verified locally on 2026-11-29 against API http://localhost:8080 and frontend http://localhost:5173:
+
+| Coverage                             | API | Chromium UI |
+| ------------------------------------ | --: | ----------: |
+| Creation                             |  29 |           9 |
+| Viewing/search                       |  22 |           9 |
+| Updates/status                       |  44 |           9 |
+| Archival/read-only                   |  16 |           8 |
+| Regular USER as team OWNER lifecycle |   1 |           — |
+| Total                                | 112 |          35 |
+
+All 147 scenarios passed with zero test retries/skips. API ran as one batch; UI ran in separate checkpoint processes with fresh disposable owners and staggered shared-account login windows. This establishes local Projects coverage. No remote CI or full authentication/Teams regression is claimed; Teams BUG-001 remains open without a new verification here, and the creation name-policy question remains NOTE-002.
+
+```powershell
+npm run test:projects:api
+# Run UI checkpoints separately, honoring server windows between batches:
+npm run test:project-creation:ui
+npm run test:project-view:ui
+npm run test:project-update:ui
+npm run test:project-archive:ui
+```
+
+Do not combine all project UI files into one worker with the current owner-login strategy: that reuses one owner beyond the default eight-logins/five-minute budget. Separate UI commands create new disposable owners; the shared cleanup/observer account still needs staggering. A normal complete review uses 19 disposable registrations (three API, four per UI checkpoint) and ten shared super-admin logins, so schedule it across server windows. Limits were retained. Report regeneration during this review required extra, separately staged executions.
+
+Final report folders: playwright-report/projects-review-api, projects-review-creation-ui, projects-review-view-ui, projects-review-update-ui and projects-review-archive-ui. Open one with npx playwright show-report followed by its full directory. Each embedded report was scanned for configured secrets, generated passwords, JWTs and invitation credentials. Static checks, workflow YAML validation, scoped cleanup audit and Graphify refresh passed. The final read-only audit found zero active generated users/teams and zero active projects among 384 records across 326 recent automation teams; the audit session was revoked.
+
+Review closed an authorization coverage gap with a regular USER who becomes a team OWNER and performs project create/read/update/complete/archive operations. projectReviewFixtures reuses existing ownership handoff cleanup and tracks only disposable projects. A synthetic contract probe also verified strict status typing: two valid examples were accepted and seven malformed examples rejected (FRAMEWORK-003). Review also exposed an intermittent test that navigated immediately after reload, before authentication bootstrap completed. It now waits for the project card and uses normal client-side navigation; all nine update UI cases passed again without added retries (FRAMEWORK-005).
+
+FRAMEWORK-004 records the report-retention fix. Default execution and discovery now write to playwright-report/latest; npm run report opens that folder. Explicit PLAYWRIGHT_HTML_OUTPUT_DIR checkpoint folders remain supported. Discovery was verified to preserve saved reports byte for byte. Initial discovery replaced older reports, so historical report paths in earlier checkpoint notes may no longer exist; the final Projects reports above were regenerated and are the authoritative evidence for this review. Older Auth/Teams reports require rerunning their respective checkpoints if needed.
+
+Deferred from this core milestone: completion warning/confirmation with open tasks and changing task counts; task-dependent archival cascades; project activity feeds, Insights and operational logs; concurrency/load, elapsed-session and environment-profile variants; additional browser engines. These are follow-up scope, not covered by the 147 scenarios. No application change, agent commit/push, or PR creation was performed. The milestone is ready for the user's final commit and PR review before choosing another feature/branch.
 
 ## Organization and conventions
 
@@ -285,8 +435,10 @@ src/
 tests/
   api/auth/        Authentication API scenarios
   api/teams/       Team lifecycle API scenarios
+  api/projects/    Project creation, viewing, update and archive API scenarios
   ui/auth/         Authentication browser scenarios
   ui/teams/        Team lifecycle browser scenarios
+  ui/projects/     Project creation, viewing, update and archive browser scenarios
 playwright.config.ts
 eslint.config.mjs
 tsconfig.json
@@ -309,9 +461,9 @@ Automatic traces, screenshots, and videos are disabled because authentication ar
 
 ## CI
 
-.github/workflows/api-test.yml runs npm ci and npm run check on main/master pushes and pull requests. Live feature execution is a manually selected workflow-dispatch job. Select run_login_tests, run_registration_tests, run_session_tests, run_team_tests, run_membership_tests, run_member_role_tests, run_invitation_tests, run_ownership_tests, or a combination; each selected milestone produces a separate HTML report. This replaces the old unconditional live-test job, which had no environment provisioning or credentials.
+.github/workflows/api-test.yml runs npm ci and npm run check on develop/main/master pushes and pull requests. Live feature execution is a manually selected workflow-dispatch job. Select run_login_tests, run_registration_tests, run_session_tests, run_team_tests, run_membership_tests, run_member_role_tests, run_invitation_tests, run_ownership_tests, or a combination; project_checkpoint=creation selects project creation API/UI tests, project_checkpoint=viewing selects viewing API/UI tests, project_checkpoint=updating selects update API/UI tests, project_checkpoint=archival selects archive API/UI tests, and project_checkpoint=api-regression runs all 112 Projects API scenarios. Each selected milestone produces a separate HTML report. This replaces the old unconditional live-test job, which had no environment provisioning or credentials.
 
-To run login tests in GitHub Actions, configure reachable test origins as repository variables API_BASE_URL and APP_BASE_URL. Configure the six role credential values as repository secrets, plus REFRESH_COOKIE_NAME as a repository variable if the environment uses a custom cookie name. Select Run workflow and enable the desired milestone inputs. Registration, sessions, membership, member-role tests, invitations, ownership, and team UI setup require open registration and a dedicated super-admin cleanup account in that test environment. A GitHub-hosted runner cannot access this PC's localhost. The workflow does not start an application or database. It installs Chromium and uploads the selected milestone report directories for seven days. Selecting team tests currently reports BUG-001 as a failure; it is not skipped or allowed to fail silently. No CI execution is claimed until a remote run has been observed.
+To run login tests in GitHub Actions, configure reachable test origins as repository variables API_BASE_URL and APP_BASE_URL. Configure the six role credential values as repository secrets, plus REFRESH_COOKIE_NAME as a repository variable if the environment uses a custom cookie name. Select Run workflow and enable the desired milestone inputs. Registration, sessions, membership, member-role tests, invitations, ownership, project checkpoints, and team UI setup require open registration and a dedicated super-admin cleanup account in that test environment. A GitHub-hosted runner cannot access this PC's localhost. The workflow does not start an application or database. It installs Chromium and uploads the selected milestone report directories for seven days. Selecting team tests currently reports BUG-001 as a failure; it is not skipped or allowed to fail silently. No CI execution is claimed until a remote run has been observed.
 
 ## Graphify
 

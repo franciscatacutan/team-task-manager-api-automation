@@ -13,7 +13,7 @@ export default defineConfig({
   reporter: [
     ["./src/reporters/SecretRedactionReporter.ts"],
     [env.ci ? "github" : "list"],
-    ["html", { open: "never" }],
+    ["html", { open: "never", outputFolder: "playwright-report/latest" }],
   ],
   use: {
     actionTimeout: 10_000,
