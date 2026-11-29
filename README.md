@@ -433,6 +433,14 @@ The browser runner uses two processes to stay within the default login limit per
 
 The final 65 scenarios passed with zero retries/skips; static checks, workflow parsing, runtime-contract probes and final report privacy checks passed. A read-only cleanup audit found no active generated users/teams/projects/tasks among 183 recent teams, 185 projects and 70 retained tasks. Final reports: playwright-report/task-creation-api and the form/workflow folders above. Full evidence and deferred scope are in docs/TEST_PLAN.md. No application code is changed. The manual CI input task_checkpoint=creation selects this checkpoint; remote CI results are not implied by local runs.
 
+## Task viewing checkpoint
+
+View Tasks API/UI is complete on feature/task-automation after creation commit 297e5b8: **42 API + 10 Chromium UI scenarios passed on 2026-11-29**, with zero retries/skips. All 53 existing creation API scenarios also passed. Commands: npm run test:task-view:api, npm run test:task-view:ui and npm run test:task-view. The manual CI selection task_checkpoint=viewing runs this checkpoint. It covers scoped task lists and details, search, populated status/priority/assignment filters, overdue behavior, sorting, pagination and history visibility. Status changes and archival only prepare read fixtures; their workflows remain later milestones. Standalone My Work, comments/activity and board movement are deferred.
+
+taskViewFixtures owns a populated catalog through the existing TaskData/ProjectData lifecycle. taskSeedCount changes its size (15 in pagination; zero for empty states); the default four tasks exercise different priorities, assignments and statuses. TaskViewPage owns browser locators/actions, and TasksClient serializes status/priority arrays and the assignee lookup endpoint. Runtime collection checks validate task pages and assignee pages. Terminal browser error states allow bounded application read retries; this does not enable Playwright retries or replace the expected unavailable/error state. On failure, viewing fixtures attach only request paths/statuses, excluding headers, bodies and query values.
+
+Final reports: playwright-report/task-view-api, playwright-report/task-view-ui and playwright-report/task-view-creation-regression-api. Static/workflow checks, collection-contract probes and report privacy scans passed. A read-only audit found no active generated users/teams/projects/tasks across 129 recent teams, 130 projects and 282 retained tasks; its session was revoked. Full evidence is in docs/TEST_PLAN.md. No application code changed; remote CI execution is not claimed. Stop for the user's viewing commit before Update Tasks.
+
 ## Organization and conventions
 
 ```text

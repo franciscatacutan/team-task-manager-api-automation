@@ -56,7 +56,10 @@
     "test:projects:api": "playwright test --project=api tests/api/projects",
     "test:task-creation:api": "playwright test --project=api tests/api/tasks/create-task.spec.ts",
     "test:task-creation:ui": "node scripts/run-task-creation-ui.mjs",
-    "test:task-creation": "npm run test:task-creation:api && npm run test:task-creation:ui"
+    "test:task-creation": "npm run test:task-creation:api && npm run test:task-creation:ui",
+    "test:task-view:api": "playwright test --project=api tests/api/tasks/view-tasks.spec.ts",
+    "test:task-view:ui": "playwright test --project=ui-chromium tests/ui/tasks/view-tasks.spec.ts",
+    "test:task-view": "playwright test tests/api/tasks/view-tasks.spec.ts tests/ui/tasks/view-tasks.spec.ts"
   },
   "license": "MIT",
   "type": "commonjs",

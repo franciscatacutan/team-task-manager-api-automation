@@ -55,12 +55,19 @@ export interface Task {
   readOnly: boolean;
 }
 
-/** Read calls support persistence checks and scoped teardown in the creation checkpoint. */
+/** Wire query supports valid filters and intentional invalid-enum contract checks. */
 export interface TaskQuery {
   search?: string;
   page?: number;
   size?: number;
   deletedFilter?: "ACTIVE" | "DELETED" | "ALL";
   sort?: string;
+  status?: string[];
+  priority?: string[];
+  assigneeId?: string;
+  supportId?: string;
+  overdue?: boolean;
+  all?: boolean;
 }
 export type TaskPage = PageResponse<Task>;
+export type TaskAssigneePage = PageResponse<TaskUser>;

@@ -1,6 +1,10 @@
 import type { APIRequestContext, APIResponse } from "@playwright/test";
 import { env } from "../config/env";
-import type { CreateTaskPayload, TaskQuery } from "../models/tasks/Task";
+import type {
+  CreateTaskPayload,
+  TaskQuery,
+  TaskStatus,
+} from "../models/tasks/Task";
 import { BaseApiClient } from "./BaseApiClient";
 
 export class TasksClient extends BaseApiClient {
@@ -42,9 +46,40 @@ export class TasksClient extends BaseApiClient {
     projectKey: string,
     query: TaskQuery = {},
   ): Promise<APIResponse> {
-    return this.get(this.path(teamKey, projectKey), { params: { ...query } });
+    const { status, priority, ...params } = query;
+    return this.get(this.path(teamKey, projectKey), {
+      params: {
+        ...params,
+        ...(status?.length ? { status: status.join(",") } : {}),
+        ...(priority?.length ? { priority: priority.join(",") } : {}),
+      },
+    });
   }
-  /** Soft archive is used only for fixture teardown in this checkpoint. */
+  assignees(
+    teamKey: string,
+    projectKey: string,
+    query: Pick<
+      TaskQuery,
+      "search" | "page" | "size" | "deletedFilter" | "assigneeId"
+    > = {},
+  ): Promise<APIResponse> {
+    return this.get(this.path(teamKey, projectKey) + "/assignees", {
+      params: { ...query },
+    });
+  }
+  /** Prepares populated status filters; transition behavior is a separate checkpoint. */
+  changeStatus(
+    teamKey: string,
+    projectKey: string,
+    taskNumber: number,
+    status: TaskStatus,
+  ): Promise<APIResponse> {
+    return this.patch(
+      this.path(teamKey, projectKey) + "/" + taskNumber + "/status",
+      { data: { status } },
+    );
+  }
+  /** Soft archive supports scoped teardown and retained-history viewing setup. */
   archive(
     teamKey: string,
     projectKey: string,

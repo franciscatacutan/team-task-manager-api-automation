@@ -1,6 +1,11 @@
 import { expect } from "@playwright/test";
 import type { APIResponse } from "@playwright/test";
-import type { Task, TaskPage, TaskUser } from "../models/tasks/Task";
+import type {
+  Task,
+  TaskPage,
+  TaskUser,
+  TaskAssigneePage,
+} from "../models/tasks/Task";
 import { assertErrorResponse } from "./apiAssertions";
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -67,14 +72,17 @@ export async function assertTask(
     throw new Error("Invalid task response schema; raw values omitted.");
   return body;
 }
-export async function assertTasks(response: APIResponse): Promise<TaskPage> {
+async function assertCollection<T>(
+  response: APIResponse,
+  item: (value: unknown) => value is T,
+) {
   expect(response.status(), "Task collection HTTP status").toBe(200);
   expect(response.headers()["content-type"]).toContain("application/json");
   const body: unknown = await response.json();
   if (
     !record(body) ||
     !Array.isArray(body.content) ||
-    !body.content.every(task) ||
+    !body.content.every(item) ||
     !["page", "size", "totalElements", "totalPages"].every(
       (field) => Number.isSafeInteger(body[field]) && Number(body[field]) >= 0,
     ) ||
@@ -91,6 +99,14 @@ export async function assertTasks(response: APIResponse): Promise<TaskPage> {
     first: body.first,
     last: body.last,
   };
+}
+export async function assertTasks(response: APIResponse): Promise<TaskPage> {
+  return assertCollection(response, task);
+}
+export async function assertTaskAssignees(
+  response: APIResponse,
+): Promise<TaskAssigneePage> {
+  return assertCollection(response, user);
 }
 export async function assertTaskError(
   response: APIResponse,
