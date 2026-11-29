@@ -48,3 +48,24 @@ Record observed application defects here, including reproduction steps, expected
 - Observed: a project renamed to X remained discoverable through its generated description, but teardown rejected its name even though the fixture had captured the exact creation key.
 - Fix: accept already captured keys in the owning team's lookup results after renames. Unknown keys still require the fixture's name namespace; arbitrary records are not enrolled.
 - Verification: all 95 project API scenarios and 9 update UI scenarios passed, including short-name editing and confirmed teardown. A read-only audit found no active generated users/teams or projects among 304 recent project records.
+
+## FRAMEWORK-003 — Project status response coercion
+
+- Status: Resolved locally on 2026-11-29; automation assertion issue.
+- Observed: String(value.status) allowed an array such as ["ACTIVE"] to pass the status guard despite the response type requiring a string.
+- Fix: require an actual string before checking supported status values.
+- Verification: a synthetic probe accepted current/legacy string values and rejected seven malformed detail/page examples. All 112 project API scenarios passed after the fix.
+
+## FRAMEWORK-004 — Default discovery output replaced saved reports
+
+- Status: Resolved locally on 2026-11-29; automation/report-retention issue.
+- Observed: a final-review --list command used the default playwright-report root and replaced prior saved report folders. The earlier test runs had passed, but their reports had to be regenerated. Earlier historical Auth/Teams report paths may also be absent; those suites were not rerun as part of Projects review.
+- Fix: default HTML output now uses playwright-report/latest. PLAYWRIGHT_HTML_OUTPUT_DIR continues to select separate checkpoint folders. npm run report opens the latest subfolder.
+- Verification: discovery produced latest/index.html while saved API and archive UI reports retained identical SHA-256 hashes. Missing final-review UI reports were regenerated in their dedicated folders before final privacy verification.
+
+## FRAMEWORK-005 — Navigation before reloaded authentication completed
+
+- Status: Resolved locally on 2026-11-29; test synchronization issue.
+- Observed: the update-status scenario intermittently reached /login after a full list reload was immediately followed by another page.goto. The app refreshes authentication during bootstrap; interrupting that initialization is a likely trigger, not a confirmed application defect.
+- Fix: wait for the project card after reload and open it with normal client-side navigation. The persisted Completed assertion remains unchanged; no retries or sleeps were added.
+- Verification: all nine update UI scenarios passed after the change; the regenerated report passed its privacy scan. Application code was not changed.

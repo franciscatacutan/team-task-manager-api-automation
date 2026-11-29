@@ -30,9 +30,8 @@ function project(value: unknown): value is Project {
     /^[A-Z2-9]{8}$/.test(value.key) &&
     typeof value.name === "string" &&
     (value.description === null || typeof value.description === "string") &&
-    ["ACTIVE", "ON_HOLD", "COMPLETED", "DELETED"].includes(
-      String(value.status),
-    ) &&
+    typeof value.status === "string" &&
+    ["ACTIVE", "ON_HOLD", "COMPLETED", "DELETED"].includes(value.status) &&
     typeof value.teamId === "string" &&
     value.teamId.length > 0 &&
     user(value.owner) &&

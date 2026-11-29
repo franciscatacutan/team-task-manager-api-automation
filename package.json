@@ -15,7 +15,7 @@
     "format": "prettier . --write",
     "format:check": "prettier . --check",
     "check": "npm run typecheck && npm run lint && npm run format:check",
-    "report": "playwright show-report",
+    "report": "playwright show-report playwright-report/latest",
     "graphify:index": "node ../shared-infrastructure/graphify/run.mjs index team-task-manager-api-automation --repo .",
     "test:login:api": "playwright test --project=api tests/api/auth/login.spec.ts",
     "test:login:ui": "playwright test --project=ui-chromium tests/ui/auth/login.spec.ts",
@@ -52,7 +52,8 @@
     "test:project-update": "playwright test tests/api/projects/update-project.spec.ts tests/ui/projects/update-project.spec.ts",
     "test:project-archive:api": "playwright test --project=api tests/api/projects/archive-project.spec.ts",
     "test:project-archive:ui": "playwright test --project=ui-chromium tests/ui/projects/archive-project.spec.ts",
-    "test:project-archive": "playwright test tests/api/projects/archive-project.spec.ts tests/ui/projects/archive-project.spec.ts"
+    "test:project-archive": "playwright test tests/api/projects/archive-project.spec.ts tests/ui/projects/archive-project.spec.ts",
+    "test:projects:api": "playwright test --project=api tests/api/projects"
   },
   "license": "MIT",
   "type": "commonjs",

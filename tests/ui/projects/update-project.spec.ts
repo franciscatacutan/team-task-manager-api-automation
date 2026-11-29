@@ -201,7 +201,9 @@ test.describe("UI project updates", () => {
     await list.selectFilter("Completed");
     await expect(list.card(before.key)).toBeVisible();
     await page.reload();
-    await ui.open(data.teamKey, before.key);
+    // Wait for authentication/data bootstrap before client-side navigation after a full reload.
+    await expect(list.card(before.key)).toBeVisible();
+    await list.card(before.key).click();
     await expect(ui.status).toContainText("Completed");
   });
 
