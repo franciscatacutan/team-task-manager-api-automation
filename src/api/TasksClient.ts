@@ -1,6 +1,7 @@
 import type { APIRequestContext, APIResponse } from "@playwright/test";
 import { env } from "../config/env";
 import type {
+  ChangeTaskStatusPayload,
   CreateTaskPayload,
   TaskQuery,
   TaskStatus,
@@ -115,16 +116,25 @@ export class TasksClient extends BaseApiClient {
       params: { ...query },
     });
   }
-  /** Prepares populated status filters; transition behavior is a separate checkpoint. */
   changeStatus(
     teamKey: string,
     projectKey: string,
     taskNumber: number,
     status: TaskStatus,
   ): Promise<APIResponse> {
+    return this.changeStatusPayload(teamKey, projectKey, taskNumber, {
+      status,
+    });
+  }
+  changeStatusPayload(
+    teamKey: string,
+    projectKey: string,
+    taskNumber: number,
+    payload: ChangeTaskStatusPayload | null,
+  ): Promise<APIResponse> {
     return this.patch(
       this.path(teamKey, projectKey) + "/" + taskNumber + "/status",
-      { data: { status } },
+      { data: payload },
     );
   }
   /** Soft archive supports scoped teardown and retained-history viewing setup. */

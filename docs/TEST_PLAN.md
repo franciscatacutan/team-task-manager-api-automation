@@ -1,13 +1,31 @@
 # Current milestone: Tasks
 
-Approved branch: feature/task-automation. Creation was committed as 297e5b8. Viewing was committed as 89764c7. The user approved **Update Tasks API + UI together** next; stop for their commit before task status transitions.
+Approved branch: feature/task-automation. Creation was committed as 297e5b8. Viewing was committed as 89764c7. Updates are committed as 7bff89c. The user approved **Task Status API + UI together** next; stop for their commit before archival.
 
 - [x] Create tasks - **53 API + 12 Chromium UI passed on 2026-11-29**; required fields, priorities, schedule, assignment/support, validation, membership permissions, numbering, persistence and browser form lifecycle. **Complete; stopped for the user's commit.**
 - [x] View/find tasks - **42 API + 10 Chromium UI passed on 2026-11-29**; lists/details, search, populated filters, sorting, pagination and read permissions. **Complete; stopped for the user's commit.**
 - [x] Update tasks - **52 API + 10 Chromium UI passed on 2026-11-29**; details, priority, planning dates, assignee/support, validation, rollback and permissions. **Complete; stopped for the user's commit.**
-- [ ] Change task status - not started.
+- [x] Change task status - **64 API + 11 Chromium UI passed on 2026-11-29**; complete transition matrix, lifecycle dates, permissions and board movement. **Complete; stopped for the user's commit.**
 - [ ] Archive tasks - not started.
 - [ ] Final Tasks review - not started.
+
+## Task status checkpoint
+
+Verification: all 75 new scenarios passed in the final saved runs: 64 API + 11 Chromium UI, with zero retries/skips. All 42 existing viewing API scenarios also passed after the shared status-client change. The keyboard scenario passed a targeted run, the full suite, and two additional fresh-worker repetitions. Reports: playwright-report/task-status-api, task-status-ui, task-status-view-regression-api, task-status-ui-keyboard and task-status-ui-keyboard-repeat. All five embedded report datasets passed configured-secret, generated-password and JWT scans. Workflow YAML, task_checkpoint=status selection and npm commands were validated locally; no remote CI execution is claimed.
+
+The API suite covers all 36 ordered pairs across the six live statuses (19 allowed, six same-state conflicts and 11 forbidden), first-start preservation, completion/reopening, filters, malformed payloads, case folding, archived/unknown/wrong scopes and permissions. USER team OWNER/ADMIN, assignee and support may move status; unassigned members, nonmembers and global observers cannot. Same-session removal/reassignment/demotion checks distinguish management rights from assignment rights. Rejected requests must preserve a fresh persisted task snapshot.
+
+Browser scenarios cover selector choices, terminal cancellation, lifecycle dates, keyboard cancellation/confirmation, pointer movement, filtered modal/list/board coherence, server-error recovery with a real retry, pending movement locking, archived read-only state and role-based editors/handles. Board columns load independently; actions wait for their loading skeletons to disappear before measuring destinations. No Playwright retries or fixed sleeps are added.
+
+TaskStatusPage composes TaskViewPage. taskStatusFixtures extends the existing disposable update fixture with initialTaskStatus, statusTask and a support viewer option. TasksClient preserves the typed status helper and delegates to a raw payload method for invalid-wire tests. All 42 existing viewing API scenarios passed again because their catalog uses that helper. TaskData still archives child tasks before projects/teams and cleans all owned project tasks after renames.
+
+The public task DTO exposes actualStartDate, actualCompletionDate and lastActivityAt, which are checked. completedBy and statusChangedAt are not exposed by this DTO; attribution/history verification is deferred. Legacy DELETED cannot be seeded as a source through the public workflow, but is covered as a rejected target. Standalone archival, parent cascades, My Work, comments/activity feeds, task-dependent project completion, concurrency, other engines and environment/timing variants remain later work. Application code is unchanged.
+
+Development checks corrected a pending-save assertion race: the board sets pending feedback before its deferred PATCH callback reaches the intercepting route. The test now polls for request arrival before attempting duplicate keyboard input, while retaining strict one-request and persisted-state assertions (FRAMEWORK-006). A missing diagnostic fixture parameter was also corrected and type checking rerun. Earlier keyboard target failures remain an unconfirmed timing investigation (NOTE-003), not a claimed application fix. Four post-resume keyboard executions passed without retries or fixed sleeps; geometry-only failure diagnostics remain available. Earlier diagnostic restarts hit authentication/registration limits; server protections were retained and verification resumed after their window reset.
+
+Read-only cleanup audit: zero active generated users, recent automation teams, projects or tasks; inspected 139 teams, 139 projects and 229 retained tasks across these development and regression runs. Audit session revoked. Application source, dependencies and shared assertions are unchanged. No new application defect was confirmed; BUG-001 remains outside this checkpoint. No agent commit, push or PR creation. Stop before standalone Task Archival.
+
+Graphify refreshed successfully: 711 nodes, 1994 edges and 21 communities. The four new source/test files were marked intent-to-add solely for tracked-file indexing; no content was staged for a commit and no commit/push was performed.
 
 ## Task update checkpoint
 

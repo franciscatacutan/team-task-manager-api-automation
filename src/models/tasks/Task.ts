@@ -80,3 +80,8 @@ export interface UpdateTaskPayload {
   plannedStartDate?: string | null;
   plannedDueDate?: string | null;
 }
+
+/** Status PATCH wire input also represents intentionally invalid requests. */
+export interface ChangeTaskStatusPayload {
+  status?: string | null;
+}

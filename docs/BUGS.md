@@ -69,3 +69,18 @@ Record observed application defects here, including reproduction steps, expected
 - Observed: the update-status scenario intermittently reached /login after a full list reload was immediately followed by another page.goto. The app refreshes authentication during bootstrap; interrupting that initialization is a likely trigger, not a confirmed application defect.
 - Fix: wait for the project card after reload and open it with normal client-side navigation. The persisted Completed assertion remains unchanged; no retries or sleeps were added.
 - Verification: all nine update UI scenarios passed after the change; the regenerated report passed its privacy scan. Application code was not changed.
+
+## FRAMEWORK-006 — Pending board feedback precedes request interception
+
+- Status: Resolved in automation on 2026-11-29.
+- Observed: the board displays pending feedback and disables handles before its deferred movement callback reaches the intercepted PATCH. A synchronous counter assertion saw zero requests while the UI was already pending.
+- Fix: bounded polling waits for exactly one intercepted request before duplicate keyboard input is attempted. The controlled request gate is always released in finally; persisted TODO is checked before release and IN_PROGRESS after confirmation.
+- Verification: all 11 Task Status UI scenarios passed without retries/skips, including one-request pending locking and real recovery after a simulated 503. Report: playwright-report/task-status-ui. No application source changed.
+
+## NOTE-003 — Earlier intermittent keyboard board target selection
+
+- Status: Unconfirmed timing investigation; not classified as a confirmed application defect. Observed on 2026-11-29.
+- Scenario: tests/ui/tasks/task-status.spec.ts, keyboard board movement can be cancelled then confirmed with persisted status. Pick up a TODO task with Space, then press ArrowRight; the expected target is In Progress.
+- Earlier observation: the live region sometimes remained Current status To Do and the expected target announcement timed out. One earlier geometry diagnostic passed. Independently loaded columns and sensor/layout timing were investigated; loading-placeholder and pickup-state waits were added, but no root cause was established.
+- Latest evidence: four post-resume executions passed (one targeted, one in the complete 11-case suite, and two fresh-worker repetitions), with unchanged target/persistence assertions, zero Playwright retries and no fixed sleeps. Reports: playwright-report/task-status-ui, task-status-ui-keyboard and task-status-ui-keyboard-repeat. Earlier failed keyboard report folders were replaced by later verification runs.
+- Follow-up: monitor subsequent runs; if it recurs, use the geometry-only task-board-geometry attachment to distinguish browser sensor readiness from application collision/scroll behavior. The test remains active and failure assertions are unchanged. No application fix or resolved root cause is claimed.

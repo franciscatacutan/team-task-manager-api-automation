@@ -447,7 +447,7 @@ Update Tasks API/UI is complete on feature/task-automation after viewing commit 
 
 taskUpdateFixtures provides a fresh persisted editableTask and editSupportId; customize their seed when a scenario needs a different starting state. TaskUpdatePage composes TaskViewPage and adds focused text, priority, date and assignment actions. TasksClient owns PATCH details/assignee/support and DELETE support calls; UpdateTaskPayload distinguishes omitted/null preservation from clearing a description. Tests verify persisted side effects and rollback, including regular-user team management and current-session demotion. Status transitions and archival workflows remain the next separate checkpoints.
 
-Final reports: playwright-report/task-update-api and playwright-report/task-update-ui. Static/workflow checks and both report privacy scans passed. A read-only audit found zero active generated users/teams/projects/tasks among 63 recent teams, 63 projects and 64 retained tasks; its session was revoked. No new application defect was confirmed. Creation/viewing results in earlier sections were not rerun here. Full evidence and deferred scope are in docs/TEST_PLAN.md. Stop for the user's update commit before task status transitions.
+Final reports: playwright-report/task-update-api and playwright-report/task-update-ui. Static/workflow checks and both report privacy scans passed. A read-only audit found zero active generated users/teams/projects/tasks among 63 recent teams, 63 projects and 64 retained tasks; its session was revoked. No new application defect was confirmed. Creation/viewing results in earlier sections were not rerun here. Full evidence and deferred scope are in docs/TEST_PLAN.md. Updates were subsequently committed as 7bff89c; Task Status is the next approved checkpoint below.
 
 ## Organization and conventions
 
@@ -519,3 +519,21 @@ The allowlist covers tracked source, fixtures, test code, and selected configura
 ## Working agreements
 
 Read AGENTS.md before making changes. Update documentation when commands, configuration, structure, or workflows change, and refresh Graphify when indexed code changes. Do not commit or push without explicit user instructions.
+
+## Task status checkpoint
+
+Task Status API/UI is the approved checkpoint on feature/task-automation after update commit 7bff89c. **64 API + 11 Chromium UI scenarios passed on 2026-11-29**, with zero retries/skips. All 42 existing viewing API scenarios also passed; the keyboard scenario passed a targeted run and two additional fresh-worker repetitions alongside the full suite. Stop for the user's commit before standalone archival.
+
+```powershell
+npm run test:task-status:api
+npm run test:task-status:ui
+npm run test:task-status
+```
+
+The manual CI input task_checkpoint=status selects the same tests. API checks cover the complete six-state transition matrix, lifecycle dates, persisted filters, invalid documents/scopes and current-session authorization. UI checks cover selectors and keyboard/pointer board movement, modal/filter refresh, real recovery after a simulated failure, pending locking and role-based visibility. TaskStatusPage composes TaskViewPage; taskStatusFixtures seeds a persisted initial state through the public API and reuses owned project/account teardown.
+
+Only live states are seeded: TODO, IN_PROGRESS, IN_REVIEW, ON_HOLD, DONE and CANCELLED. CANCELLED is terminal; DONE can reopen only to IN_REVIEW or ON_HOLD. TODO and legacy DELETED are forbidden destinations; DELETED is retained for compatibility and archival is a separate operation. A first move to IN_PROGRESS records start time once; DONE records completion and reopening clears it. The public task DTO does not expose completedBy or statusChangedAt, so activity attribution remains follow-up scope.
+
+A successful combined run creates seven disposable accounts. Seven owner UI scenarios plus provisioning use the default eight-login identity budget exactly; other roles use separate identities. Registration and shared cleanup/observer budgets also span nearby runs. Diagnose with --max-failures=1 and honor the server window before rerunning; do not relax limits or add automatic test retries. Board actions wait for independently loaded column skeletons to disappear before measuring drag targets.
+
+Final reports: playwright-report/task-status-api, task-status-ui, task-status-view-regression-api, task-status-ui-keyboard and task-status-ui-keyboard-repeat. All five report privacy scans passed. A read-only cleanup audit found zero active generated users/teams/projects/tasks among 139 recent teams, 139 projects and 229 retained tasks; its session was revoked. Static/workflow checks passed. No application code changed. The pending-save request-arrival race is resolved in automation (FRAMEWORK-006); earlier keyboard intermittency remains an unconfirmed investigation (NOTE-003), with four post-resume passes and no claimed application fix. Full evidence and deferred scope are in docs/TEST_PLAN.md. Stop here for the user's status commit before archival.
