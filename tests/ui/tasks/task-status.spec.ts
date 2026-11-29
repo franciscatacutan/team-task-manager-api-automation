@@ -87,9 +87,7 @@ test.describe("UI task status", () => {
   }) => {
     await ui.board(data.teamKey, data.projectKey);
     const handle = ui.handle(before.taskNumber);
-    await handle.scrollIntoViewIfNeeded();
-    await handle.focus();
-    await page.keyboard.press("Space");
+    await ui.pickUp(before.taskNumber);
     await expect(handle).toHaveAttribute("aria-pressed", "true");
     await expect(
       page.getByText("Current status To Do.", { exact: true }),

@@ -68,7 +68,8 @@
     "test:task-status": "playwright test tests/api/tasks/task-status.spec.ts tests/ui/tasks/task-status.spec.ts",
     "test:task-archive:api": "playwright test --project=api tests/api/tasks/archive-task.spec.ts",
     "test:task-archive:ui": "playwright test --project=ui-chromium tests/ui/tasks/archive-task.spec.ts",
-    "test:task-archive": "playwright test tests/api/tasks/archive-task.spec.ts tests/ui/tasks/archive-task.spec.ts"
+    "test:task-archive": "playwright test tests/api/tasks/archive-task.spec.ts tests/ui/tasks/archive-task.spec.ts",
+    "test:tasks:api": "playwright test --project=api tests/api/tasks"
   },
   "license": "MIT",
   "type": "commonjs",

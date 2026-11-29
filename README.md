@@ -12,6 +12,8 @@ Registration was also verified locally on 2026-11-28: 48 API scenarios and 12 UI
 
 The core Projects milestone on feature/project-automation is complete: 112 API + 35 Chromium UI scenarios passed on 2026-11-29. Final review closed a regular-user owner coverage gap and fixed assertion, report-retention and navigation-timing issues. Ready for the user's final commit/PR review; see [the milestone checklist](docs/TEST_PLAN.md).
 
+Core Tasks review on feature/task-automation is also complete: **238 API + 52 Chromium UI scenarios passed on 2026-11-29**. The final review and current evidence are recorded at the end of this README and in [the milestone checklist](docs/TEST_PLAN.md).
+
 ## Requirements and installation
 
 Use Node.js 24 LTS (24.15 or later within major 24) and npm 11. The verified local version is recorded in .node-version; CI reads that file. Dependencies are pinned in package.json and package-lock.json.
@@ -555,3 +557,35 @@ Archival records deletedAt/deletedBy and readOnly while preserving workflow stat
 Browser scenarios cover page redirect, board-modal closure and refreshed filters, cancellation, reload/history, DONE/CANCELLED preservation, archived badges/disabled drag handles, role-based controls and simulated 503 recovery with a real gated retry. A normal combined run provisions seven disposable accounts. Five owner UI scenarios plus provisioning use six owner logins, within the default eight-per-identity window. Nearby runs share registration and cleanup/observer limits; honor server windows and use --max-failures=1 for diagnosis.
 
 Final reports: playwright-report/task-archive-api and playwright-report/task-archive-ui. Static/workflow checks and both report privacy scans passed. A read-only audit found zero active generated users/teams/projects/tasks among 64 teams, 66 projects and 69 retained task records; its session was revoked. No new application defect was confirmed and no application code changed. Earlier suites were not rerun in this checkpoint; the final Tasks review remains next, after the user's commit. Full evidence and deferred scope are in docs/TEST_PLAN.md.
+
+## Tasks: final review
+
+Core Tasks coverage is complete on feature/task-automation, verified locally on 2026-11-29:
+
+| Coverage                          | API | Chromium UI |
+| --------------------------------- | --: | ----------: |
+| Creation                          |  53 |          12 |
+| Viewing/search                    |  42 |          10 |
+| Details/assignments               |  52 |          10 |
+| Workflow status/board movement    |  64 |          11 |
+| Archival/read-only                |  26 |           9 |
+| Regular USER team OWNER lifecycle |   1 |           — |
+| Total                             | 238 |          52 |
+
+All 290 scenarios passed with zero retries/skips in the final saved runs. The review adds one global USER/team OWNER lifecycle through a single session, keeping that owner unassigned so management rights cannot be confused with assignment rights. Existing per-endpoint coverage remains active. No application source or dependency changed. Ready for the user's final commit/PR review; stop before another feature milestone.
+
+```powershell
+npm run test:tasks:api
+npm run test:task-creation:ui
+npm run test:task-view:ui
+# Honor the server authentication/registration window before continuing:
+npm run test:task-update:ui
+npm run test:task-status:ui
+npm run test:task-archive:ui
+```
+
+Do not combine all Tasks UI files into one owner worker. Creation already uses two processes to stay within the default eight-login identity budget; separate commands give other checkpoints fresh owners. A complete review provisions 27 disposable registrations and uses shared cleanup/observer accounts across checkpoints, so stagger the groups above across server windows. No server limits or Playwright retries were relaxed. The new manual CI selection task_checkpoint=api-regression runs the complete Tasks API suite; a remote result is not implied by local verification.
+
+Final report folders: playwright-report/tasks-review-api, tasks-review-creation-ui/form, tasks-review-creation-ui/workflow, tasks-review-view-ui, tasks-review-update-ui, tasks-review-status-ui and tasks-review-archive-ui. All seven privacy scans passed, and discovery preserved their files byte for byte. Static/workflow checks and existing task/page schema probes passed. A read-only audit found zero active generated users/teams/projects/tasks among 301 teams, 303 projects and 389 retained tasks; its session was revoked.
+
+The keyboard target check passed after adding a post-pickup layout-stability wait in TaskStatusPage (FRAMEWORK-007). NOTE-003 retains its original failure evidence; no application fix is claimed. Teams BUG-001 and name-policy questions were not retested here. Deferred work includes parent cascades, task-dependent project completion, My Work, comments/activity, concurrency/load, elapsed/environment variants and other browser engines. No new feature, agent commit/push or PR creation was started. Full evidence is in docs/TEST_PLAN.md.

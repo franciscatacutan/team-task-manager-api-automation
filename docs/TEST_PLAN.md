@@ -1,13 +1,43 @@
-# Current milestone: Tasks
+# Completed milestone: Core Tasks
 
-Approved branch: feature/task-automation. Creation was committed as 297e5b8. Viewing was committed as 89764c7. Updates are committed as 7bff89c. Status is committed as e09775d. The user approved **Task Archival API + UI together** next; stop for their commit before the final Tasks review.
+Approved branch: feature/task-automation. Creation was committed as 297e5b8. Viewing was committed as 89764c7. Updates are committed as 7bff89c. Status is committed as e09775d. Archival is committed as a637ddb. Final Tasks review is complete; stop for the user's final commit/PR review before another feature milestone.
 
 - [x] Create tasks - **53 API + 12 Chromium UI passed on 2026-11-29**; required fields, priorities, schedule, assignment/support, validation, membership permissions, numbering, persistence and browser form lifecycle. **Complete; stopped for the user's commit.**
 - [x] View/find tasks - **42 API + 10 Chromium UI passed on 2026-11-29**; lists/details, search, populated filters, sorting, pagination and read permissions. **Complete; stopped for the user's commit.**
 - [x] Update tasks - **52 API + 10 Chromium UI passed on 2026-11-29**; details, priority, planning dates, assignee/support, validation, rollback and permissions. **Complete; stopped for the user's commit.**
 - [x] Change task status - **64 API + 11 Chromium UI passed on 2026-11-29**; complete transition matrix, lifecycle dates, permissions and board movement. **Complete; stopped for the user's commit.**
 - [x] Archive tasks - **26 API + 9 Chromium UI passed on 2026-11-29**; archival, retained workflow/history, read-only writes, visibility and permissions. **Complete; stopped for the user's commit.**
-- [ ] Final Tasks review - not started.
+- [x] Final Tasks review - **238 API + 52 Chromium UI passed on 2026-11-29**; full regression, USER-owner lifecycle, quality/privacy/cleanup and documentation. **Core milestone complete; stopped for the user's final commit/PR review.**
+
+## Final Tasks review
+
+All **290 unique scenarios passed: 238 API + 52 Chromium UI**, with zero retries/skips in the final saved runs. API ran as one batch. UI creation ran in its established form/workflow processes (4 + 8); viewing, updates, status and archival ran separately (10/10/11/9) with fresh disposable owners. This verifies core Tasks locally against API http://localhost:8080 and frontend http://localhost:5173. It does not establish remote CI or a fresh full Auth/Teams/Projects regression.
+
+| Coverage                          | API | Chromium UI |
+| --------------------------------- | --: | ----------: |
+| Creation                          |  53 |          12 |
+| Viewing/search                    |  42 |          10 |
+| Details/assignments               |  52 |          10 |
+| Workflow status/board movement    |  64 |          11 |
+| Archival/read-only                |  26 |           9 |
+| Regular USER team OWNER lifecycle |   1 |           — |
+| Total                             | 238 |          52 |
+
+The review adds tests/api/tasks/owner-lifecycle.spec.ts: a disposable global USER becomes team OWNER, remains unassigned, and creates, reads, edits, reassigns, starts, completes, reopens, filters and archives a task through the same session. Ownership cleanup authority is enrolled before assertions and existing TaskData still captures the task before scenario validation. This complements the per-endpoint role cases with a continuous lifecycle. Existing clients, fixtures, runtime parsers and application behavior are unchanged.
+
+New command: npm run test:tasks:api. Manual CI input task_checkpoint=api-regression selects it. Workflow YAML, selection and command validation passed locally. TypeScript, ESLint, formatting and diff checks passed. Existing runtime-schema probes accepted two valid task examples and rejected nine malformed ones; they also accepted three valid collection examples and rejected seven malformed ones. No skipped/focused tests or fixed sleeps were found in Tasks specs/page objects.
+
+Authentication budgets were retained. API, creation UI and viewing UI ran in the first window; update/status/archive UI ran after the five-minute window reset. A normal complete review provisions 27 disposable registrations and uses shared cleanup/observer logins beyond one window's budget, so fresh owners alone do not make immediate full reruns safe. The first window's saved report start anchors the external pause; no sleeps or automatic retries were added to tests.
+
+Final report folders: playwright-report/tasks-review-api, tasks-review-creation-ui/form, tasks-review-creation-ui/workflow, tasks-review-view-ui, tasks-review-update-ui, tasks-review-status-ui and tasks-review-archive-ui. All seven embedded datasets passed configured-secret, generated-password and JWT scans. API/UI discovery preserved all seven saved report files byte for byte. These review reports are the current Tasks evidence; prior checkpoint results below remain historical.
+
+The earlier keyboard investigation NOTE-003 recurred during this review. Failure geometry showed native horizontal scrolling with an unchanged drag transform. TaskStatusPage.pickUp now waits for stable post-activation layout before the next key (FRAMEWORK-007). The targeted check and complete status suite passed after this automation-only change. The pre-change failure report is retained as playwright-report/tasks-review-keyboard-before; targeted verification is tasks-review-keyboard-check. Both diagnostic reports also passed privacy scans. No application fix or proven deeper root cause is claimed; monitoring remains appropriate. Teams BUG-001 and name-policy questions NOTE-001/NOTE-002 remain outside this Tasks review. No new application defect was confirmed. No application source or dependency changed.
+
+Read-only cleanup audit: zero active generated users, recent automation teams, projects or tasks; inspected 301 teams, 303 projects and 389 retained tasks created during the review. Audit session revoked. No agent commit, push, merge or PR creation. Ready for the user's final commit/PR review. Suggested PR title: Add Tasks API and UI automation. Stop before another feature milestone.
+
+Graphify refreshed successfully: 737 nodes, 2079 edges and 34 communities across 115 indexed code files. TaskStatusPage includes the new pickup action. The single new owner-lifecycle spec was marked intent-to-add for tracked-file discovery; no content was staged for a commit and no commit/push was performed.
+
+Deferred follow-ups: parent team/project task cascades; task-dependent project-completion confirmation and changing counts; My Work; comments/activity feeds and attribution; concurrency/load, elapsed-session/environment variants and additional browser engines. The Task DTO does not expose completedBy or statusChangedAt; those fields are not claimed as verified. These are separate work, not implied coverage of the 290 scenarios.
 
 ## Task archival checkpoint
 

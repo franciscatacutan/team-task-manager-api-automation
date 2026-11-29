@@ -34,16 +34,19 @@ export class TaskStatusPage {
   handle(number: number): Locator {
     return this.view.board.locator('[data-task-handle="' + number + '"]');
   }
-  async keyboardMove(number: number): Promise<void> {
+  async pickUp(number: number): Promise<void> {
     const handle = this.handle(number);
     await handle.scrollIntoViewIfNeeded();
-    await handle.focus();
-    await this.page.keyboard.press("Space");
-    await handle.waitFor({ state: "visible" });
-    // aria-pressed is the sensor's activation signal, not a timing delay.
+    await handle.press("Space");
     await this.page
       .locator('[data-task-handle="' + number + '"][aria-pressed="true"]')
       .waitFor();
+    // Activation renders before the sensor's deferred keyboard listener is attached.
+    // Playwright waits for stable layout here, after pickup, before the next key.
+    await handle.scrollIntoViewIfNeeded();
+  }
+  async keyboardMove(number: number): Promise<void> {
+    await this.pickUp(number);
     await this.page
       .getByText("Current status To Do.", { exact: true })
       .waitFor();

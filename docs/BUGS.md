@@ -79,8 +79,16 @@ Record observed application defects here, including reproduction steps, expected
 
 ## NOTE-003 — Earlier intermittent keyboard board target selection
 
-- Status: Unconfirmed timing investigation; not classified as a confirmed application defect. Observed on 2026-11-29.
+- Status: Mitigated in automation during final Tasks review on 2026-11-29; monitor subsequent runs. No application defect or deeper root cause is confirmed.
 - Scenario: tests/ui/tasks/task-status.spec.ts, keyboard board movement can be cancelled then confirmed with persisted status. Pick up a TODO task with Space, then press ArrowRight; the expected target is In Progress.
 - Earlier observation: the live region sometimes remained Current status To Do and the expected target announcement timed out. One earlier geometry diagnostic passed. Independently loaded columns and sensor/layout timing were investigated; loading-placeholder and pickup-state waits were added, but no root cause was established.
-- Latest evidence: four post-resume executions passed (one targeted, one in the complete 11-case suite, and two fresh-worker repetitions), with unchanged target/persistence assertions, zero Playwright retries and no fixed sleeps. Reports: playwright-report/task-status-ui, task-status-ui-keyboard and task-status-ui-keyboard-repeat. Earlier failed keyboard report folders were replaced by later verification runs.
+- Earlier status-checkpoint evidence: four post-resume executions passed (one targeted, one in the complete 11-case suite, and two fresh-worker repetitions), with unchanged target/persistence assertions, zero Playwright retries and no fixed sleeps. Reports: playwright-report/task-status-ui, task-status-ui-keyboard and task-status-ui-keyboard-repeat. Earlier failed keyboard report folders were replaced by later verification runs.
 - Follow-up: monitor subsequent runs; if it recurs, use the geometry-only task-board-geometry attachment to distinguish browser sensor readiness from application collision/scroll behavior. The test remains active and failure assertions are unchanged. No application fix or resolved root cause is claimed.
+- Final review evidence: the failure recurred and its geometry showed native horizontal scrolling with an unchanged drag transform. The test now waits for stable post-pickup layout (FRAMEWORK-007); targeted and full status UI verification passed. Original failure: playwright-report/tasks-review-keyboard-before. Verification: tasks-review-keyboard-check and tasks-review-status-ui. Assertions remain unchanged and no application source was edited.
+
+## FRAMEWORK-007 — Keyboard input before stable drag activation
+
+- Status: Mitigated in automation on 2026-11-29.
+- Evidence: the first ArrowRight sometimes caused native horizontal scrolling while the drag overlay transform stayed at zero. The board pickup state rendered, but the sensor defers keyboard-listener registration. This supports an activation-timing explanation; it does not prove every underlying timing cause.
+- Change: TaskStatusPage.pickUp waits for post-activation layout stability using Playwright scrollIntoViewIfNeeded before the next key. The initial cancellation sequence and confirmed movement use the same action. No fixed sleep, event injection, automatic retry or weaker assertion was introduced.
+- Verification: the targeted keyboard scenario and all 11 status UI cases passed after the change; the full review has 238 API + 52 UI passes with zero retries/skips in its final saved runs. The prior failure report is retained separately. No application fix is claimed; keep monitoring NOTE-003.

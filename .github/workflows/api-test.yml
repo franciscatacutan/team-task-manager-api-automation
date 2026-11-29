@@ -70,6 +70,7 @@ on:
           - updating
           - status
           - archival
+          - api-regression
 
 permissions:
   contents: read
@@ -94,7 +95,7 @@ jobs:
       - run: npm run check
 
   live-tests:
-    if: github.event_name == 'workflow_dispatch' && (inputs.run_login_tests || inputs.run_registration_tests || inputs.run_session_tests || inputs.run_team_tests || inputs.run_membership_tests || inputs.run_member_role_tests || inputs.run_invitation_tests || inputs.run_ownership_tests || inputs.project_checkpoint == 'creation' || inputs.project_checkpoint == 'viewing' || inputs.project_checkpoint == 'updating' || inputs.project_checkpoint == 'archival' || inputs.project_checkpoint == 'api-regression' || inputs.task_checkpoint == 'creation' || inputs.task_checkpoint == 'viewing' || inputs.task_checkpoint == 'updating' || inputs.task_checkpoint == 'status' || inputs.task_checkpoint == 'archival')
+    if: github.event_name == 'workflow_dispatch' && (inputs.run_login_tests || inputs.run_registration_tests || inputs.run_session_tests || inputs.run_team_tests || inputs.run_membership_tests || inputs.run_member_role_tests || inputs.run_invitation_tests || inputs.run_ownership_tests || inputs.project_checkpoint == 'creation' || inputs.project_checkpoint == 'viewing' || inputs.project_checkpoint == 'updating' || inputs.project_checkpoint == 'archival' || inputs.project_checkpoint == 'api-regression' || inputs.task_checkpoint == 'creation' || inputs.task_checkpoint == 'viewing' || inputs.task_checkpoint == 'updating' || inputs.task_checkpoint == 'status' || inputs.task_checkpoint == 'archival' || inputs.task_checkpoint == 'api-regression')
     needs: quality
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -212,6 +213,11 @@ jobs:
         run: npm run test:task-archive
         env:
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/task-archive
+      - name: Tasks API regression
+        if: inputs.task_checkpoint == 'api-regression'
+        run: npm run test:tasks:api
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/tasks-api
       - uses: actions/upload-artifact@v7.0.2
         if: ${{ !cancelled() }}
         with:
