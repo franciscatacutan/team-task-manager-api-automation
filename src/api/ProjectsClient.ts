@@ -27,7 +27,13 @@ export class ProjectsClient extends BaseApiClient {
     return this.get(this.path(teamKey) + "/" + encodeURIComponent(key));
   }
   list(teamKey: string, query: ProjectQuery = {}): Promise<APIResponse> {
-    return this.get(this.path(teamKey), { params: { ...query } });
+    const { status, ...params } = query;
+    return this.get(this.path(teamKey), {
+      params: {
+        ...params,
+        ...(status?.length ? { status: status.join(",") } : {}),
+      },
+    });
   }
   /** Supported archive endpoint for fixture teardown; lifecycle scenarios belong to a later checkpoint. */
   archive(teamKey: string, key: string): Promise<APIResponse> {

@@ -54,6 +54,7 @@ on:
         options:
           - none
           - creation
+          - viewing
 
 permissions:
   contents: read
@@ -78,7 +79,7 @@ jobs:
       - run: npm run check
 
   live-tests:
-    if: github.event_name == 'workflow_dispatch' && (inputs.run_login_tests || inputs.run_registration_tests || inputs.run_session_tests || inputs.run_team_tests || inputs.run_membership_tests || inputs.run_member_role_tests || inputs.run_invitation_tests || inputs.run_ownership_tests || inputs.project_checkpoint == 'creation')
+    if: github.event_name == 'workflow_dispatch' && (inputs.run_login_tests || inputs.run_registration_tests || inputs.run_session_tests || inputs.run_team_tests || inputs.run_membership_tests || inputs.run_member_role_tests || inputs.run_invitation_tests || inputs.run_ownership_tests || inputs.project_checkpoint == 'creation' || inputs.project_checkpoint == 'viewing')
     needs: quality
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -151,6 +152,11 @@ jobs:
         run: npm run test:project-creation
         env:
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/project-creation
+      - name: Project viewing checkpoint
+        if: inputs.project_checkpoint == 'viewing'
+        run: npm run test:project-view
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/project-view
       - uses: actions/upload-artifact@v7.0.2
         if: ${{ !cancelled() }}
         with:

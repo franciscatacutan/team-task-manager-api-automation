@@ -1,16 +1,18 @@
 # Current milestone: Projects
 
-Approved local branch: feature/project-automation. The user created it and has not published it. Do not commit or push without explicit instruction.
+Approved local branch: feature/project-automation. The user committed project creation as cb00a19. The current approved checkpoint is viewing/finding with API and UI together, then a stop before updates. The user handles commits/pushes.
 
 1. [x] Create projects — 29 API + 9 UI passed on 2026-11-29; success, validation, dates, duplicates, permissions, scoped cleanup. **Complete; stopped for review/commit/push.**
-2. [ ] View/find projects — lists, details, and search. **Next checkpoint; awaiting the user to continue.**
-3. [ ] Update projects — edit details and validate changes.
+2. [x] View/find projects — 22 API + 9 UI passed on 2026-11-29; lists, details, search, filters, sorting, pagination, and read permissions. **Complete; stopped for the user's commit.**
+3. [ ] Update projects — edit details, planning dates and status, with validation and permissions. **Next; awaiting the user to continue after the viewing commit.**
 4. [ ] Archive projects — archival and read-only behavior.
 5. [ ] Projects review — regression checks, coverage gaps, documented bugs, and final PR checkpoint.
 
-Each checkpoint ends with verification, docs/Graphify, a commit message, and a stop for the user's commit/push before continuing. No Tasks work belongs in this branch. Creation tests may use read/list calls as persistence oracles and the archive API for teardown; this does not complete the later browsing or archival checkpoints.
+Each checkpoint ends with verification, docs/Graphify, a commit message, and a stop for the user's commit/push before continuing. No Tasks work belongs in this branch. Creation uses read/list calls as persistence oracles. Viewing prepares archived records for visibility/read-policy checks. Neither completes the later archive confirmation/write-restriction workflow.
 
-Verification: npm run check and focused API/UI execution passed with zero retries or skips. Report privacy checks passed. A read-only audit found zero active generated users/automation teams and zero active projects across 67 recent automation teams (20 project records inspected). Graphify refreshed. NOTE-002 records the name-validation difference; no new application defect confirmed. No application code changed, and no commit, push, or branch publication performed.
+Creation verification: npm run check and focused API/UI execution passed with zero retries or skips. Report privacy checks passed. A read-only audit found zero active generated users/automation teams and zero active projects across 67 recent automation teams (20 project records inspected). Graphify refreshed. NOTE-002 records the name-validation difference; no new application defect confirmed. No application code changed in that checkpoint; the user subsequently committed it.
+
+Viewing verification: 22 API + 9 UI passed, with the 29 creation API scenarios also passing again (51 API in that report). Zero test retries/skips. Static checks, workflow YAML validation, report privacy checks and Graphify refresh completed. Read-only audit: zero active generated users/teams and zero active projects among 163 records across 132 recent automation teams. No new application defect confirmed. No application code changed; no commit, push or publication performed by the agent. Populated ON_HOLD/COMPLETED filters, activity/Insights/operational logs, and Tasks remain outside this checkpoint.
 
 ## Previous milestone
 

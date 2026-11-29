@@ -48,6 +48,10 @@ export interface ProjectQuery {
   page?: number;
   size?: number;
   deletedFilter?: "ACTIVE" | "DELETED" | "ALL";
+  status?: Array<Project["status"]>;
+  createdBy?: string;
+  sort?: string;
+  all?: boolean;
 }
 
 export type ProjectPage = PageResponse<Project>;
