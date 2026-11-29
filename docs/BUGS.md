@@ -33,3 +33,11 @@ Record observed application defects here, including reproduction steps, expected
 - Fix: sanitize public TestStep subtitles as well as titles, errors, output, and text attachments. Redact standalone 43-character invitation credentials after whole JWT redaction.
 - Verification: a synthetic probe covers titles, subtitles, bare tokens, JWTs, output, and text attachments. All eight invitation UI tests passed again; their regenerated embedded HTML report data contains no configured secrets, generated passwords, JWTs, or unredacted opaque invite tokens. The prior report was replaced.
 - Scope: only automation/reporting code changed. Nothing was committed, pushed, or published.
+
+## NOTE-002 — Project name validation differs between API and UI
+
+- Status: Requirements clarification; observed locally on 2026-11-29, not a confirmed defect.
+- Observed contract: CreateProjectRequest accepts a nonblank name up to 100 characters. The UI createProjectSchema requires at least three characters and caps input length at 100.
+- Consequence: one- and two-character names are accepted by the API and rejected by the UI. Three spaces pass the frontend length check but receive a real 400 response, displayed in the form.
+- Coverage: tests/api/projects/create-project.spec.ts and tests/ui/projects/create-project.spec.ts retain their respective contracts. All 29 API and 9 UI creation scenarios passed; no application policy changed.
+- Decision needed before an app change: agree whether minimum length and trimming should be consistent across both boundaries, as with NOTE-001.

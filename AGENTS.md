@@ -33,7 +33,7 @@ Work in this checkout. Read related backend and shared infrastructure code when 
 - Complete and verify the agreed milestone, update relevant documentation and Graphify when needed, then summarize its status before moving to the next milestone.
 - Treat a completed milestone as a commit/push review point. A plan that mentions committing or pushing is not authorization to perform either; wait for an explicit instruction.
 
-- Before entering a different feature area, announce the boundary and confirm the branch with the user. Core Teams coverage was completed on the explicitly approved feature/auth-client branch; stop before Projects/Tasks. Confirm the next feature and branch before further implementation. Track status and deferred cases in docs/TEST_PLAN.md.
+- Before entering a different feature area, announce the boundary and confirm the branch with the user. Core Teams coverage is complete. The current approved branch is feature/project-automation, and the active checkpoint is project creation only (API, then UI). Stop for review/commit/push after this checkpoint; do not start browsing, updating, archiving, or Tasks until the user continues. Track status and deferred cases in docs/TEST_PLAN.md.
 
 ## Architecture and organization
 

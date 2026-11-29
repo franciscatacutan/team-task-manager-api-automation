@@ -2,9 +2,9 @@ name: Automation quality and feature tests
 
 on:
   push:
-    branches: [main, master]
+    branches: [develop, main, master]
   pull_request:
-    branches: [main, master]
+    branches: [develop, main, master]
   workflow_dispatch:
     inputs:
       run_login_tests:
@@ -47,6 +47,14 @@ on:
         type: boolean
         default: false
 
+      project_checkpoint:
+        description: Run a Projects checkpoint against the configured test environment
+        type: choice
+        default: none
+        options:
+          - none
+          - creation
+
 permissions:
   contents: read
 
@@ -70,7 +78,7 @@ jobs:
       - run: npm run check
 
   live-tests:
-    if: github.event_name == 'workflow_dispatch' && (inputs.run_login_tests || inputs.run_registration_tests || inputs.run_session_tests || inputs.run_team_tests || inputs.run_membership_tests || inputs.run_member_role_tests || inputs.run_invitation_tests || inputs.run_ownership_tests)
+    if: github.event_name == 'workflow_dispatch' && (inputs.run_login_tests || inputs.run_registration_tests || inputs.run_session_tests || inputs.run_team_tests || inputs.run_membership_tests || inputs.run_member_role_tests || inputs.run_invitation_tests || inputs.run_ownership_tests || inputs.project_checkpoint == 'creation')
     needs: quality
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -138,6 +146,11 @@ jobs:
         run: npm run test:ownership
         env:
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/ownership
+      - name: Project creation checkpoint
+        if: inputs.project_checkpoint == 'creation'
+        run: npm run test:project-creation
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/project-creation
       - uses: actions/upload-artifact@v7.0.2
         if: ${{ !cancelled() }}
         with:
