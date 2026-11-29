@@ -55,3 +55,17 @@ export interface ProjectQuery {
 }
 
 export type ProjectPage = PageResponse<Project>;
+
+/** PATCH distinguishes omitted due date (keep) from null (clear). */
+export interface UpdateProjectPayload {
+  name?: string | null;
+  description?: string | null;
+  plannedStartDate?: string | null;
+  plannedDueDate?: string | null;
+}
+
+/** Wire payload supports deliberate invalid/missing enum cases in API tests. */
+export interface ChangeProjectStatusPayload {
+  status?: string | null;
+  confirmedOpenTaskCount?: number | null;
+}

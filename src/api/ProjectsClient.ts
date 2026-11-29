@@ -3,6 +3,8 @@ import { env } from "../config/env";
 import { BaseApiClient } from "./BaseApiClient";
 import type {
   CreateProjectPayload,
+  UpdateProjectPayload,
+  ChangeProjectStatusPayload,
   ProjectQuery,
 } from "../models/projects/Project";
 
@@ -22,6 +24,25 @@ export class ProjectsClient extends BaseApiClient {
   }
   create(teamKey: string, payload: CreateProjectPayload): Promise<APIResponse> {
     return this.post(this.path(teamKey), { data: payload });
+  }
+  update(
+    teamKey: string,
+    key: string,
+    payload: UpdateProjectPayload,
+  ): Promise<APIResponse> {
+    return this.patch(this.path(teamKey) + "/" + encodeURIComponent(key), {
+      data: payload,
+    });
+  }
+  changeStatus(
+    teamKey: string,
+    key: string,
+    payload: ChangeProjectStatusPayload,
+  ): Promise<APIResponse> {
+    return this.patch(
+      this.path(teamKey) + "/" + encodeURIComponent(key) + "/status",
+      { data: payload },
+    );
   }
   getProject(teamKey: string, key: string): Promise<APIResponse> {
     return this.get(this.path(teamKey) + "/" + encodeURIComponent(key));

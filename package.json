@@ -46,7 +46,10 @@
     "test:project-creation": "playwright test tests/api/projects/create-project.spec.ts tests/ui/projects/create-project.spec.ts",
     "test:project-view:api": "playwright test --project=api tests/api/projects/view-projects.spec.ts",
     "test:project-view:ui": "playwright test --project=ui-chromium tests/ui/projects/view-projects.spec.ts",
-    "test:project-view": "playwright test tests/api/projects/view-projects.spec.ts tests/ui/projects/view-projects.spec.ts"
+    "test:project-view": "playwright test tests/api/projects/view-projects.spec.ts tests/ui/projects/view-projects.spec.ts",
+    "test:project-update:api": "playwright test --project=api tests/api/projects/update-project.spec.ts",
+    "test:project-update:ui": "playwright test --project=ui-chromium tests/ui/projects/update-project.spec.ts",
+    "test:project-update": "playwright test tests/api/projects/update-project.spec.ts tests/ui/projects/update-project.spec.ts"
   },
   "license": "MIT",
   "type": "commonjs",

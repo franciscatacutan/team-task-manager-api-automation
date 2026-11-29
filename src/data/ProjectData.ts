@@ -78,7 +78,10 @@ export class ProjectData {
           ).content,
         );
       for (const entry of entries) {
-        if (!entry.name.toLowerCase().includes(this.marker))
+        if (
+          !this.created.has(this.teamKey + "." + entry.key) &&
+          !entry.name.toLowerCase().includes(this.marker)
+        )
           throw new Error(
             "Project cleanup refused a record outside its namespace.",
           );

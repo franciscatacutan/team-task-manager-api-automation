@@ -39,5 +39,12 @@ Record observed application defects here, including reproduction steps, expected
 - Status: Requirements clarification; observed locally on 2026-11-29, not a confirmed defect.
 - Observed contract: CreateProjectRequest accepts a nonblank name up to 100 characters. The UI createProjectSchema requires at least three characters and caps input length at 100.
 - Consequence: one- and two-character names are accepted by the API and rejected by the UI. Three spaces pass the frontend length check but receive a real 400 response, displayed in the form.
-- Coverage: tests/api/projects/create-project.spec.ts and tests/ui/projects/create-project.spec.ts retain their respective contracts. All 29 API and 9 UI creation scenarios passed; no application policy changed.
+- Coverage: tests/api/projects/create-project.spec.ts and tests/ui/projects/create-project.spec.ts retain their respective contracts. All 29 API and 9 UI creation scenarios passed; no application policy changed. Inline update coverage subsequently verified that editing accepts a trimmed one-character name; the three-character UI minimum applies to creation.
 - Decision needed before an app change: agree whether minimum length and trimming should be consistent across both boundaries, as with NOTE-001.
+
+## FRAMEWORK-002 — Renamed owned projects rejected during cleanup
+
+- Status: Resolved locally on 2026-11-29; automation issue, not an application defect.
+- Observed: a project renamed to X remained discoverable through its generated description, but teardown rejected its name even though the fixture had captured the exact creation key.
+- Fix: accept already captured keys in the owning team's lookup results after renames. Unknown keys still require the fixture's name namespace; arbitrary records are not enrolled.
+- Verification: all 95 project API scenarios and 9 update UI scenarios passed, including short-name editing and confirmed teardown. A read-only audit found no active generated users/teams or projects among 304 recent project records.
