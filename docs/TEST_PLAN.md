@@ -1,4 +1,27 @@
-# Current milestone: Projects
+# Current milestone: Tasks
+
+Approved branch: feature/task-automation. The user approved the first checkpoint: **Create Tasks API + UI together**. Stop for their commit before proceeding.
+
+- [x] Create tasks - **53 API + 12 Chromium UI passed on 2026-11-29**; required fields, priorities, schedule, assignment/support, validation, membership permissions, numbering, persistence and browser form lifecycle. **Complete; stopped for the user's commit.**
+- [ ] View/find tasks - next checkpoint, not started.
+- [ ] Update tasks - not started.
+- [ ] Change task status - not started.
+- [ ] Archive tasks - not started.
+- [ ] Final Tasks review - not started.
+
+Creation uses GET/list as persistence oracles and DELETE solely for owned fixture teardown. Separate projects are created for each test; TaskData owns their entire task collection and archives children before ProjectData/TeamData tear down parents. UI execution is split into two fresh-worker processes because nine owner UI scenarios plus provisioning exceed the app's default eight-login identity budget. Each process saves its own report; registration limits are unchanged.
+
+Creation verification: all 65 unique scenarios passed in the final saved runs, with zero retries or skips. API: 53 in one batch; UI: 4 form cases and 8 workflow/permission cases in two processes. Saved reports: playwright-report/task-creation-api, playwright-report/task-creation-ui/form and playwright-report/task-creation-ui/workflow. Static checks and workflow YAML parsing passed. A synthetic runtime-contract probe accepted two valid shapes and rejected nine malformed shapes, including array-valued status/priority. All three embedded HTML report datasets passed configured-secret, generated-password and JWT scans.
+
+Read-only cleanup audit: zero active generated users, recent automation teams, projects or tasks; inspected 183 teams, 185 projects and 70 retained tasks from this checkpoint's development runs. The audit session was revoked. Earlier development runs exposed closing-popover synchronization and a cross-team cleanup actor error; tests now wait for the calendar/member picker to close and use a separately owned ProjectData for the other owner's project. Authentication/registration rate limits interrupted diagnostic reruns; limits were left intact and the final runs passed after their window reset. No new application defect was confirmed; BUG-001 remains outside this checkpoint.
+
+Graphify refreshed successfully: 615 nodes, 1698 edges and 20 communities. New source/test files were marked intent-to-add only so the tracked-file index could include them; no commit or push was performed.
+
+Only creation is complete. Standalone viewing/search/filter/pagination, details/assignment updates, status transitions, archival behavior, comments/activity, task-dependent Project follow-ups, elapsed/profile variants, additional engines and concurrency remain later scope. Read/list/archive used here are persistence or cleanup support. No application source, commit, push or PR was changed/created by the agent. Stop before View Tasks until the user commits and asks to continue.
+
+## Completed Projects milestone
+
+# Completed milestone: Projects
 
 Approved local branch: feature/project-automation. The user committed creation as cb00a19, viewing as 571c5c1 and updates as 0f72285, and archival as be1fcd8, then approved final Projects review. Core Projects review is complete; stop at the final user commit/PR checkpoint before any new feature milestone. The user handles commits/pushes.
 

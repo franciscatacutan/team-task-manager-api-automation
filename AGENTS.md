@@ -33,7 +33,7 @@ Work in this checkout. Read related backend and shared infrastructure code when 
 - Complete and verify the agreed milestone, update relevant documentation and Graphify when needed, then summarize its status before moving to the next milestone.
 - Treat a completed milestone as a commit/push review point. A plan that mentions committing or pushing is not authorization to perform either; wait for an explicit instruction.
 
-- Before entering a different feature area, announce the boundary and confirm the branch with the user. Core Teams coverage is complete. The approved branch is feature/project-automation. Creation, viewing, updates and archival are committed. Core Projects review is complete: 112 API + 35 UI scenarios passed with deferred cases documented. Stop at the user's final commit/PR review point. Do not begin Tasks or expand into deferred features until the user approves the next milestone and branch. Track status and deferred cases in docs/TEST_PLAN.md.
+- Before entering a different feature area, announce the boundary and confirm the branch with the user. Core Teams coverage is complete. The completed Projects branch was feature/project-automation. Creation, viewing, updates and archival are committed. Core Projects review is complete: 112 API + 35 UI scenarios passed with deferred cases documented. The user approved Tasks creation API/UI on feature/task-automation. Finish and verify creation, then stop for the user's commit before viewing or any other Tasks checkpoint. Track status and deferred cases in docs/TEST_PLAN.md.
 
 ## Architecture and organization
 
@@ -81,3 +81,7 @@ Work in this checkout. Read related backend and shared infrastructure code when 
 - Do not treat Playwright execution as proof of TypeScript type correctness. Use an available type-checking tool when relevant, and report if the project lacks one.
 - Report what changed, why, the checks actually run, their outcomes, and any unresolved limitations. Never describe an unexecuted check as passing.
 - Keep changes focused. Avoid unrelated refactoring, dependency upgrades, or framework replacement.
+
+## Current checkpoint status
+
+Create Tasks API/UI is complete on feature/task-automation: 53 API + 12 UI scenarios passed, with no retries/skips in final runs. Stop for the user's commit before View Tasks. Standalone viewing, updates, status transitions, archival and cross-feature follow-ups are not started. Evidence, commands and deferred scope are in docs/TEST_PLAN.md and README.md.

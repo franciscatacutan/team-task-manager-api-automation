@@ -419,6 +419,20 @@ FRAMEWORK-004 records the report-retention fix. Default execution and discovery 
 
 Deferred from this core milestone: completion warning/confirmation with open tasks and changing task counts; task-dependent archival cascades; project activity feeds, Insights and operational logs; concurrency/load, elapsed-session and environment-profile variants; additional browser engines. These are follow-up scope, not covered by the 147 scenarios. No application change, agent commit/push, or PR creation was performed. The milestone is ready for the user's final commit and PR review before choosing another feature/branch.
 
+## Task creation checkpoint
+
+Current branch: feature/task-automation. Creation is complete: **53 API + 12 Chromium UI scenarios passed on 2026-11-29**. Viewing, editing, status changes and archival remain separate commit checkpoints.
+
+- npm run test:task-creation:api runs the 53 task-creation API scenarios.
+- npm run test:task-creation:ui runs the 12 browser scenarios in two fresh-worker batches.
+- npm run test:task-creation runs API creation followed by both browser batches.
+
+Task creation requires a priority, active team-member assignee and both planning dates; support is optional and must differ from the assignee. Team OWNER/ADMIN membership controls creation. Names trim to 1-100 characters; descriptions allow 2000. Task numbers are project-scoped and repeated names are allowed. Client, models, runtime assertions, fixtures, TaskData and TaskCreationPage follow the existing responsibility boundaries. Read/list/archive support persistence checks and scoped teardown here; they are not standalone viewing/archival coverage.
+
+The browser runner uses two processes to stay within the default login limit per disposable owner. Its HTML reports default to playwright-report/task-creation-ui/form and playwright-report/task-creation-ui/workflow. If PLAYWRIGHT_HTML_OUTPUT_DIR is set, form/workflow are subfolders of that directory. Reports from a direct focused Playwright command use the configured output directory normally. A broad direct run of every browser creation case may hit the login budget; use the npm checkpoint command for full execution. Failed worker restarts can also exhaust registration limits: investigate the first failure before rerunning, without disabling server protection. For diagnosis, pass --max-failures=1.
+
+The final 65 scenarios passed with zero retries/skips; static checks, workflow parsing, runtime-contract probes and final report privacy checks passed. A read-only cleanup audit found no active generated users/teams/projects/tasks among 183 recent teams, 185 projects and 70 retained tasks. Final reports: playwright-report/task-creation-api and the form/workflow folders above. Full evidence and deferred scope are in docs/TEST_PLAN.md. No application code is changed. The manual CI input task_checkpoint=creation selects this checkpoint; remote CI results are not implied by local runs.
+
 ## Organization and conventions
 
 ```text
@@ -436,9 +450,12 @@ tests/
   api/auth/        Authentication API scenarios
   api/teams/       Team lifecycle API scenarios
   api/projects/    Project creation, viewing, update and archive API scenarios
+  api/tasks/       Task creation API scenarios
   ui/auth/         Authentication browser scenarios
   ui/teams/        Team lifecycle browser scenarios
   ui/projects/     Project creation, viewing, update and archive browser scenarios
+  ui/tasks/        Task creation browser scenarios
+scripts/           Focused execution orchestration for server budgets
 playwright.config.ts
 eslint.config.mjs
 tsconfig.json
