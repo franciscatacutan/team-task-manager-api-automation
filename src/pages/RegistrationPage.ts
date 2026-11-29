@@ -48,6 +48,11 @@ export class RegistrationPage {
     await this.form.waitFor({ state: "visible" });
   }
 
+  async openInvitation(token: string): Promise<void> {
+    await this.page.goto("/login#invite=" + encodeURIComponent(token));
+    await this.form.waitFor({ state: "visible" });
+  }
+
   async fill(data: RegisterRequest): Promise<void> {
     await this.firstName.fill(data.firstName);
     await this.lastName.fill(data.lastName);

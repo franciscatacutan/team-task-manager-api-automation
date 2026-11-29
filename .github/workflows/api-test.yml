@@ -37,6 +37,16 @@ on:
         type: boolean
         default: false
 
+      run_invitation_tests:
+        description: Run team invitation lifecycle and redemption API/UI scenarios
+        type: boolean
+        default: false
+
+      run_ownership_tests:
+        description: Run team ownership handoff and recovery API/UI scenarios
+        type: boolean
+        default: false
+
 permissions:
   contents: read
 
@@ -60,7 +70,7 @@ jobs:
       - run: npm run check
 
   live-tests:
-    if: github.event_name == 'workflow_dispatch' && (inputs.run_login_tests || inputs.run_registration_tests || inputs.run_session_tests || inputs.run_team_tests || inputs.run_membership_tests || inputs.run_member_role_tests)
+    if: github.event_name == 'workflow_dispatch' && (inputs.run_login_tests || inputs.run_registration_tests || inputs.run_session_tests || inputs.run_team_tests || inputs.run_membership_tests || inputs.run_member_role_tests || inputs.run_invitation_tests || inputs.run_ownership_tests)
     needs: quality
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -118,6 +128,16 @@ jobs:
         run: npm run test:member-roles
         env:
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/member-roles
+      - name: Team invitation milestone
+        if: inputs.run_invitation_tests
+        run: npm run test:invitations
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/invitations
+      - name: Team ownership milestone
+        if: inputs.run_ownership_tests
+        run: npm run test:ownership
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/ownership
       - uses: actions/upload-artifact@v7.0.2
         if: ${{ !cancelled() }}
         with:

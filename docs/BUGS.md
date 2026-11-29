@@ -4,7 +4,7 @@ Record observed application defects here, including reproduction steps, expected
 
 ## BUG-001 — Team archive does not return to the team list
 
-- Status: Open; reproduced locally on 2026-11-28. Application fix not authorized; user requested bug notes only.
+- Status: Open; reproduced locally on 2026-11-28 and reconfirmed on 2026-11-29. Application fix not authorized; user requested bug notes only.
 - Area: Team workspace / archive confirmation.
 - Environment: API http://localhost:8080, frontend http://localhost:5173, Chromium.
 - Reproduce: sign in as an ADMIN who owns a disposable team; open its workspace; choose Archive team; confirm Archive.
@@ -13,7 +13,8 @@ Record observed application defects here, including reproduction steps, expected
 - Impact: the intended navigation is lost; the user remains inside the archived workspace. API archival and owner access to archived history work.
 - Evidence: tests/ui/teams/teams.spec.ts, scenario “archive confirmation can be canceled, then archives the team as read-only”. Its redirect assertion remains failing. Other checks continue using a soft assertion so active-list exclusion, archived read-only controls, and reload behavior are still verified.
 - Final verification: 38 scenarios executed; 30 API and 7 UI passed, and only this UI redirect assertion failed. Zero retries or skips. Cleanup audit found zero active automation teams and generated accounts.
-- Report: playwright-report/teams/index.html. Run npm run test:teams:ui -- --grep "archive confirmation".
+- Latest targeted verification: the archive redirect assertion failed again on 2026-11-29; its remaining archival checks ran. Report: playwright-report/teams-archive-check/index.html.
+- Original milestone report: playwright-report/teams/index.html. Run npm run test:teams:ui -- --grep "archive confirmation".
 - Investigation: DeleteTeamModal.tsx passes navigation through a per-call mutation callback; UseDeleteTeam.ts awaits cache invalidation in onSettled. The refreshed archived team removes the archive control. Component unmounting before the per-call callback is a plausible cause, not yet verified by an application fix.
 - Application source: frontend/src/features/teams/components/DeleteTeamModal.tsx; frontend/src/features/teams/hooks/UseDeleteTeam.ts; frontend/src/common/query/queryCache.ts.
 
@@ -24,3 +25,11 @@ Record observed application defects here, including reproduction steps, expected
 - Consequence: one- and two-character nonblank names meet the backend DTO constraints but fail the frontend schema. A three-space value passes the current frontend length check and receives a real 400 validation response from the API; the UI displays that error.
 - Coverage: API required/blank/length scenarios and the UI validation scenario retain their respective current contracts. No minimum-length policy was added to the application.
 - Decision needed before an app change: agree whether minimum length and trimming should be enforced consistently at both boundaries.
+
+## FRAMEWORK-001 — Invitation credentials in navigation subtitles
+
+- Status: Resolved locally on 2026-11-29; automation-framework issue, not an application change.
+- Observed: the first invitation UI report retained two invitation URL credentials in Playwright step subtitles, which the existing reporter did not sanitize. These were generated local test links in an ignored report.
+- Fix: sanitize public TestStep subtitles as well as titles, errors, output, and text attachments. Redact standalone 43-character invitation credentials after whole JWT redaction.
+- Verification: a synthetic probe covers titles, subtitles, bare tokens, JWTs, output, and text attachments. All eight invitation UI tests passed again; their regenerated embedded HTML report data contains no configured secrets, generated passwords, JWTs, or unredacted opaque invite tokens. The prior report was replaced.
+- Scope: only automation/reporting code changed. Nothing was committed, pushed, or published.

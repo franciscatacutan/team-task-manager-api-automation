@@ -33,11 +33,16 @@ export default class SecretRedactionReporter implements Reporter {
     let safe = value;
     for (const secret of this.secrets)
       safe = safe.split(secret).join("[REDACTED]");
+    // Redact whole JWTs before opaque invites so an HMAC signature cannot mask JWT matching.
     return safe
       .replace(/Bearer\s+[A-Za-z0-9._~+/-]+=*/gi, "Bearer [REDACTED]")
       .replace(
         /eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g,
         "[REDACTED JWT]",
+      )
+      .replace(
+        /(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])/g,
+        "[REDACTED INVITE]",
       )
       .replace(
         /((?:^|\n)\s*(?:-\s*)?(?:authorization|cookie|set-cookie)\s*:)[^\r\n]*/gi,
@@ -59,6 +64,7 @@ export default class SecretRedactionReporter implements Reporter {
     step.title = /^Fill\b/i.test(step.title)
       ? "Fill form field (value omitted)"
       : this.text(step.title);
+    if (step.subtitle) step.subtitle = this.text(step.subtitle);
     this.error(step.error);
     for (const child of step.steps) this.step(child);
   }

@@ -53,6 +53,13 @@ export class TeamData {
   ): Promise<Team> {
     return assertTeam(await this.create(payload, client), 201);
   }
+  useCleanupClient(key: string, client: TeamsClient): void {
+    if (!this.created.has(key))
+      throw new Error(
+        "Cleanup authority can only change for a team created by this fixture.",
+      );
+    this.created.set(key, client);
+  }
   async cleanup(): Promise<void> {
     const failures: Error[] = [];
     try {

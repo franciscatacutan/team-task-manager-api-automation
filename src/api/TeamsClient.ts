@@ -31,6 +31,14 @@ export class TeamsClient extends BaseApiClient {
   archive(key: string): Promise<APIResponse> {
     return this.delete("/api/teams/" + encodeURIComponent(key));
   }
+  transferOwnership(key: string, userId: string): Promise<APIResponse> {
+    return this.patch(
+      "/api/teams/" +
+        encodeURIComponent(key) +
+        "/transfer/" +
+        encodeURIComponent(userId),
+    );
+  }
   getMyRole(key: string): Promise<APIResponse> {
     return this.get("/api/teams/" + encodeURIComponent(key) + "/me");
   }
