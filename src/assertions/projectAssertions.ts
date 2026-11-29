@@ -113,3 +113,14 @@ export async function assertProjectError(
   expect(body.error).toBe(error);
   expect(body.path).toBe(path);
 }
+
+/** Archive success has no response document; retained history is checked through GET. */
+export async function assertProjectArchived(
+  response: APIResponse,
+): Promise<void> {
+  expect(response.status(), "Project archive HTTP status").toBe(204);
+  expect(
+    (await response.body()).length,
+    "Project archive response body length",
+  ).toBe(0);
+}

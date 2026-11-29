@@ -56,7 +56,7 @@ export class ProjectsClient extends BaseApiClient {
       },
     });
   }
-  /** Supported archive endpoint for fixture teardown; lifecycle scenarios belong to a later checkpoint. */
+  /** Soft-archive endpoint used by lifecycle scenarios and scoped fixture teardown. */
   archive(teamKey: string, key: string): Promise<APIResponse> {
     return this.delete(this.path(teamKey) + "/" + encodeURIComponent(key));
   }
