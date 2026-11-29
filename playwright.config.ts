@@ -1,29 +1,34 @@
-import { defineConfig } from "@playwright/test";
-import dotenv from "dotenv";
-
-dotenv.config();
+import { defineConfig, devices } from "@playwright/test";
+import { env } from "./src/config/env";
 
 export default defineConfig({
   testDir: "./tests",
-
+  outputDir: "./test-results",
   fullyParallel: false,
-
-  forbidOnly: !!process.env.CI,
-
-  retries: process.env.CI ? 2 : 0,
-
-  workers: process.env.CI ? 1 : undefined,
-
-  reporter: "html",
-
+  forbidOnly: env.ci,
+  retries: 0,
+  workers: 1,
+  timeout: 30_000,
+  expect: { timeout: 5_000 },
+  reporter: [
+    ["./src/reporters/SecretRedactionReporter.ts"],
+    [env.ci ? "github" : "list"],
+    ["html", { open: "never" }],
+  ],
   use: {
-    baseURL: process.env.BASE_URL,
-    trace: "on-first-retry",
+    actionTimeout: 10_000,
+    navigationTimeout: 30_000,
+    // Authentication traces can contain passwords, cookies, and access tokens.
+    trace: "off",
+    screenshot: "off",
+    video: "off",
   },
-
   projects: [
+    { name: "api", testDir: "./tests/api", use: { baseURL: env.apiBaseUrl } },
     {
-      name: "api",
+      name: "ui-chromium",
+      testDir: "./tests/ui",
+      use: { ...devices["Desktop Chrome"], baseURL: env.appBaseUrl },
     },
   ],
 });

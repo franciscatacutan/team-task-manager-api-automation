@@ -1,27 +1,147 @@
-name: Team Task Manager API Automation
+name: Automation quality and feature tests
+
 on:
   push:
     branches: [main, master]
   pull_request:
     branches: [main, master]
+  workflow_dispatch:
+    inputs:
+      run_login_tests:
+        description: Run login API and UI scenarios against the configured test environment
+        type: boolean
+        default: false
+
+      run_registration_tests:
+        description: Run open-registration API and UI scenarios with scoped archival cleanup
+        type: boolean
+        default: false
+
+      run_session_tests:
+        description: Run session refresh, access validation, and logout API and UI scenarios
+        type: boolean
+        default: false
+
+      run_team_tests:
+        description: Run team lifecycle API and UI scenarios with scoped archival cleanup
+        type: boolean
+        default: false
+
+      run_membership_tests:
+        description: Run team member add/remove API and UI scenarios with disposable accounts
+        type: boolean
+        default: false
+
+      run_member_role_tests:
+        description: Run existing team member role-change API and UI scenarios
+        type: boolean
+        default: false
+
+      run_invitation_tests:
+        description: Run team invitation lifecycle and redemption API/UI scenarios
+        type: boolean
+        default: false
+
+      run_ownership_tests:
+        description: Run team ownership handoff and recovery API/UI scenarios
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: automation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  test:
-    timeout-minutes: 60
+  quality:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7.0.1
         with:
-          node-version: lts/*
-      - name: Install dependencies
-        run: npm ci
-      - name: Install Playwright Browsers
-        run: npx playwright install --with-deps
-      - name: Run Playwright tests
-        run: npx playwright test
-      - uses: actions/upload-artifact@v4
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+
+  live-tests:
+    if: github.event_name == 'workflow_dispatch' && (inputs.run_login_tests || inputs.run_registration_tests || inputs.run_session_tests || inputs.run_team_tests || inputs.run_membership_tests || inputs.run_member_role_tests || inputs.run_invitation_tests || inputs.run_ownership_tests)
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      API_BASE_URL: ${{ vars.API_BASE_URL }}
+      APP_BASE_URL: ${{ vars.APP_BASE_URL }}
+      REFRESH_COOKIE_NAME: ${{ vars.REFRESH_COOKIE_NAME || 'refresh_token' }}
+      SUPER_ADMIN_EMAIL: ${{ secrets.SUPER_ADMIN_EMAIL }}
+      SUPER_ADMIN_PASSWORD: ${{ secrets.SUPER_ADMIN_PASSWORD }}
+      ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+      ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+      USER_EMAIL: ${{ secrets.USER_EMAIL }}
+      USER_PASSWORD: ${{ secrets.USER_PASSWORD }}
+      DEBUG_REQUESTS: "false"
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Require explicit test origins
+        run: |
+          node -e "for (const key of ['API_BASE_URL', 'APP_BASE_URL']) { if (!process.env[key]) throw new Error('Configure repository variable ' + key); }"
+      - run: npx playwright install --with-deps chromium
+      - name: Login milestone
+        if: inputs.run_login_tests
+        run: npm run test:login
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/login
+      - name: Registration milestone
+        if: inputs.run_registration_tests
+        run: npm run test:registration
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/registration
+      - name: Session and logout milestone
+        if: inputs.run_session_tests
+        run: npm run test:sessions
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/sessions
+      - name: Team lifecycle milestone
+        if: inputs.run_team_tests
+        run: npm run test:teams
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/teams
+      - name: Team membership milestone
+        if: inputs.run_membership_tests
+        run: npm run test:membership
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/membership
+      - name: Team member-role milestone
+        if: inputs.run_member_role_tests
+        run: npm run test:member-roles
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/member-roles
+      - name: Team invitation milestone
+        if: inputs.run_invitation_tests
+        run: npm run test:invitations
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/invitations
+      - name: Team ownership milestone
+        if: inputs.run_ownership_tests
+        run: npm run test:ownership
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/ownership
+      - uses: actions/upload-artifact@v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: playwright-report
+          name: playwright-reports
           path: playwright-report/
-          retention-days: 30
+          if-no-files-found: ignore
+          retention-days: 7
