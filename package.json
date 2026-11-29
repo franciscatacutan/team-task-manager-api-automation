@@ -31,7 +31,10 @@
     "test:teams": "playwright test tests/api/teams/teams.spec.ts tests/ui/teams/teams.spec.ts",
     "test:membership:api": "playwright test --project=api tests/api/teams/membership.spec.ts",
     "test:membership:ui": "playwright test --project=ui-chromium tests/ui/teams/membership.spec.ts",
-    "test:membership": "playwright test tests/api/teams/membership.spec.ts tests/ui/teams/membership.spec.ts"
+    "test:membership": "playwright test tests/api/teams/membership.spec.ts tests/ui/teams/membership.spec.ts",
+    "test:member-roles:api": "playwright test --project=api tests/api/teams/member-roles.spec.ts",
+    "test:member-roles:ui": "playwright test --project=ui-chromium tests/ui/teams/member-roles.spec.ts",
+    "test:member-roles": "playwright test tests/api/teams/member-roles.spec.ts tests/ui/teams/member-roles.spec.ts"
   },
   "license": "MIT",
   "type": "commonjs",

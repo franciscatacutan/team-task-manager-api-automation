@@ -2,6 +2,7 @@ import type { APIRequestContext, APIResponse } from "@playwright/test";
 import { env } from "../config/env";
 import type {
   AddMembersPayload,
+  ChangeMemberRolePayload,
   MemberQuery,
   RemoveMembersPayload,
 } from "../models/teams/TeamMembership";
@@ -29,6 +30,16 @@ export class TeamMembersClient extends BaseApiClient {
   }
   list(key: string, query: MemberQuery = {}): Promise<APIResponse> {
     return this.get(this.path(key) + "/members", { params: { ...query } });
+  }
+  changeRole(
+    key: string,
+    userId: string,
+    payload: ChangeMemberRolePayload,
+  ): Promise<APIResponse> {
+    return this.patch(
+      this.path(key) + "/members/" + encodeURIComponent(userId) + "/role",
+      { data: payload },
+    );
   }
   available(
     key: string,

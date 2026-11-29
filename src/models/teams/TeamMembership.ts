@@ -49,3 +49,7 @@ export interface AvailableUser {
 }
 export type MemberPage = PageResponse<TeamMember>;
 export type AvailableUsersPage = PageResponse<AvailableUser>;
+
+export interface ChangeMemberRolePayload {
+  role?: string | null;
+}

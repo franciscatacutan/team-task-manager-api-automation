@@ -124,3 +124,10 @@ export async function assertAvailableUsers(
 ): Promise<PageResponse<AvailableUser>> {
   return page(response, identity);
 }
+
+export async function assertMember(response: APIResponse): Promise<TeamMember> {
+  const body = await json(response, 200);
+  if (!member(body))
+    throw new Error("Invalid member response schema; raw values omitted.");
+  return body;
+}

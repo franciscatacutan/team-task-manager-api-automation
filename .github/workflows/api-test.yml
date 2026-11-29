@@ -32,6 +32,11 @@ on:
         type: boolean
         default: false
 
+      run_member_role_tests:
+        description: Run existing team member role-change API and UI scenarios
+        type: boolean
+        default: false
+
 permissions:
   contents: read
 
@@ -55,7 +60,7 @@ jobs:
       - run: npm run check
 
   live-tests:
-    if: github.event_name == 'workflow_dispatch' && (inputs.run_login_tests || inputs.run_registration_tests || inputs.run_session_tests || inputs.run_team_tests || inputs.run_membership_tests)
+    if: github.event_name == 'workflow_dispatch' && (inputs.run_login_tests || inputs.run_registration_tests || inputs.run_session_tests || inputs.run_team_tests || inputs.run_membership_tests || inputs.run_member_role_tests)
     needs: quality
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -108,6 +113,11 @@ jobs:
         run: npm run test:membership
         env:
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/membership
+      - name: Team member-role milestone
+        if: inputs.run_member_role_tests
+        run: npm run test:member-roles
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/member-roles
       - uses: actions/upload-artifact@v7.0.2
         if: ${{ !cancelled() }}
         with:

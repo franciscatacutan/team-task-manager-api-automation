@@ -43,6 +43,20 @@ export class TeamMembersPage {
       has: this.page.getByRole("cell", { name: email, exact: true }),
     });
   }
+  role(email: string, fullName: string): Locator {
+    return this.row(email).getByRole("combobox", {
+      name: "Team role for " + fullName,
+      exact: true,
+    });
+  }
+  async changeRole(
+    email: string,
+    fullName: string,
+    role: "Admin" | "Member",
+  ): Promise<void> {
+    await this.role(email, fullName).click();
+    await this.page.getByRole("option", { name: role, exact: true }).click();
+  }
   async choose(
     dialog: Locator,
     email: string,
