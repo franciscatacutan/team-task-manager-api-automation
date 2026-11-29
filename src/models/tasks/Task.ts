@@ -71,3 +71,12 @@ export interface TaskQuery {
 }
 export type TaskPage = PageResponse<Task>;
 export type TaskAssigneePage = PageResponse<TaskUser>;
+
+/** PATCH wire values preserve omitted/null fields; empty descriptions clear, empty dates reject. */
+export interface UpdateTaskPayload {
+  name?: string | null;
+  description?: string | null;
+  priority?: string | null;
+  plannedStartDate?: string | null;
+  plannedDueDate?: string | null;
+}

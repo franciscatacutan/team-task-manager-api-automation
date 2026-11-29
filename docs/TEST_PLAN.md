@@ -1,13 +1,27 @@
 # Current milestone: Tasks
 
-Approved branch: feature/task-automation. Creation was committed as 297e5b8. The user approved **View Tasks API + UI together** next. Stop for their commit before updates.
+Approved branch: feature/task-automation. Creation was committed as 297e5b8. Viewing was committed as 89764c7. The user approved **Update Tasks API + UI together** next; stop for their commit before task status transitions.
 
 - [x] Create tasks - **53 API + 12 Chromium UI passed on 2026-11-29**; required fields, priorities, schedule, assignment/support, validation, membership permissions, numbering, persistence and browser form lifecycle. **Complete; stopped for the user's commit.**
 - [x] View/find tasks - **42 API + 10 Chromium UI passed on 2026-11-29**; lists/details, search, populated filters, sorting, pagination and read permissions. **Complete; stopped for the user's commit.**
-- [ ] Update tasks - not started.
+- [x] Update tasks - **52 API + 10 Chromium UI passed on 2026-11-29**; details, priority, planning dates, assignee/support, validation, rollback and permissions. **Complete; stopped for the user's commit.**
 - [ ] Change task status - not started.
 - [ ] Archive tasks - not started.
 - [ ] Final Tasks review - not started.
+
+## Task update checkpoint
+
+Verification: all 62 new scenarios passed in the final saved runs: 52 API and 10 Chromium UI, with zero retries or skips. Reports: playwright-report/task-update-api and playwright-report/task-update-ui. Type checking, lint and formatting checks passed. Workflow YAML parsing and the manual task_checkpoint=updating selection/commands were validated locally; no remote CI execution is claimed. Both embedded HTML report datasets passed configured-secret, generated-password and JWT scans. Existing creation/viewing suites were not rerun in this checkpoint; their earlier results below are historical evidence.
+
+Details coverage includes trimmed names/descriptions, length boundaries, duplicate task names, priority enums, calendar/legacy timestamp planning, inclusive dates, omitted/null preservation, empty description clearing, no-op behavior, and full persisted rollback of rejected mixed-field patches. Assignment coverage includes replacing assignee/support, promoting support with automatic support clearing, optional support removal, idempotence and rejected nonmember/removed/archived targets. Permissions cover USER team OWNER/ADMIN, regular assignee/support, nonmembers, global observers, unauthenticated callers and immediate demotion through the same session. Unknown/wrong scopes and archived tasks retain unchanged history after rejected writes.
+
+UI coverage includes inline editing/clearing, cancellation, required/length validation, priority/date pickers, inclusive scheduling, searched assignment choices, duplicate-person exclusion, support clearing, reload/list persistence, simulated failure with real retry, pending-save locking and permission-based editor visibility. No status transition is performed by these update scenarios; task status and lifecycle identity are checked as preserved. Archival is used only to prepare read-only data and for fixture cleanup; standalone archive workflows and parent cascades remain later scope.
+
+taskUpdateFixtures obtains a fresh persisted editableTask before comparison, avoiding create-response/database timestamp precision differences. editSupportId supplies the second disposable member. TaskUpdatePage composes TaskViewPage for shared detail locators/navigation and adds focused editor actions. TasksClient adds details and assignment endpoints; UpdateTaskPayload models omitted/null wire values. Existing TaskData still owns all tasks within each disposable project, including records renamed to one character. No dependency, shared assertion or application behavior changed.
+
+Graphify refreshed successfully: 679 nodes, 1894 edges and 29 communities. The four new source/test files were marked intent-to-add solely for indexing; no commit or push was performed.
+
+Read-only cleanup audit: zero active generated users, recent automation teams, projects or tasks; inspected 63 teams, 63 projects and 64 retained tasks from these runs. Audit session revoked. No new application defect was confirmed, and no application source was changed. Status transitions/board movement, standalone archival and cascades, My Work, comments/activity, project-completion follow-ups, profile/timing variants, other browser engines and concurrency remain later work. No agent commit, push or PR creation. Stop before the Task Status checkpoint.
 
 ## Task viewing checkpoint
 
@@ -19,7 +33,7 @@ Development checks corrected relative row-locator scope and limited editor-absen
 
 Graphify refreshed successfully: 643 nodes, 1790 edges and 19 communities. The four new source/test files were marked intent-to-add for indexing only; no commit or push was performed.
 
-Read-only cleanup audit: zero active generated users, recent automation teams, projects or tasks. Inspected 129 teams, 130 projects and 282 retained tasks created during this checkpoint's development/regression runs; audit session revoked. Read mutations only prepare catalog states/archived history or clean owned records. No standalone update, assignment, status-transition or archival workflow coverage was started. My Work, comments/activity, board movement, parent archival cascades, project-completion follow-ups, timing/profile variants, other engines and concurrency remain later scope. No agent commit, push or PR creation. Stop before Update Tasks.
+Read-only cleanup audit: zero active generated users, recent automation teams, projects or tasks. Inspected 129 teams, 130 projects and 282 retained tasks created during this checkpoint's development/regression runs; audit session revoked. Read mutations only prepare catalog states/archived history or clean owned records. No standalone update, assignment, status-transition or archival workflow coverage was started. My Work, comments/activity, board movement, parent archival cascades, project-completion follow-ups, timing/profile variants, other engines and concurrency remain later scope. No agent commit, push or PR creation occurred in viewing. The user subsequently committed viewing as 89764c7; update verification is recorded above.
 
 ## Task creation checkpoint (committed)
 
@@ -31,7 +45,7 @@ Read-only cleanup audit: zero active generated users, recent automation teams, p
 
 Graphify refreshed successfully: 615 nodes, 1698 edges and 20 communities. New source/test files were marked intent-to-add only so the tracked-file index could include them; no commit or push was performed.
 
-Creation is committed and viewing is now complete as recorded above. Details/assignment updates, status transitions, archival behavior, comments/activity, task-dependent Project follow-ups, elapsed/profile variants, additional engines and concurrency remain later scope. Read/list/archive used here are persistence or cleanup support. No application source, commit, push or PR was changed/created by the agent. Creation was subsequently committed as 297e5b8; the user then approved View Tasks.
+Creation and viewing are committed; details/assignment updates are now verified above. Status transitions, archival behavior, comments/activity, task-dependent Project follow-ups, elapsed/profile variants, additional engines and concurrency remain later scope. Read/list/archive used here are persistence or cleanup support. No application source, commit, push or PR was changed/created by the agent. Creation was subsequently committed as 297e5b8; the user then approved View Tasks.
 
 ## Completed Projects milestone
 

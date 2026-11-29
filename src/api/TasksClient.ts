@@ -4,6 +4,7 @@ import type {
   CreateTaskPayload,
   TaskQuery,
   TaskStatus,
+  UpdateTaskPayload,
 } from "../models/tasks/Task";
 import { BaseApiClient } from "./BaseApiClient";
 
@@ -33,6 +34,53 @@ export class TasksClient extends BaseApiClient {
     payload: CreateTaskPayload,
   ): Promise<APIResponse> {
     return this.post(this.path(teamKey, projectKey), { data: payload });
+  }
+  update(
+    teamKey: string,
+    projectKey: string,
+    taskNumber: number,
+    payload: UpdateTaskPayload | null,
+  ): Promise<APIResponse> {
+    return this.patch(this.path(teamKey, projectKey) + "/" + taskNumber, {
+      data: payload,
+    });
+  }
+  changeAssignee(
+    teamKey: string,
+    projectKey: string,
+    taskNumber: number,
+    userId: string,
+  ): Promise<APIResponse> {
+    return this.patch(
+      this.path(teamKey, projectKey) +
+        "/" +
+        taskNumber +
+        "/assignee/" +
+        encodeURIComponent(userId),
+    );
+  }
+  changeSupport(
+    teamKey: string,
+    projectKey: string,
+    taskNumber: number,
+    userId: string,
+  ): Promise<APIResponse> {
+    return this.patch(
+      this.path(teamKey, projectKey) +
+        "/" +
+        taskNumber +
+        "/support/" +
+        encodeURIComponent(userId),
+    );
+  }
+  removeSupport(
+    teamKey: string,
+    projectKey: string,
+    taskNumber: number,
+  ): Promise<APIResponse> {
+    return this.delete(
+      this.path(teamKey, projectKey) + "/" + taskNumber + "/support",
+    );
   }
   getTask(
     teamKey: string,
