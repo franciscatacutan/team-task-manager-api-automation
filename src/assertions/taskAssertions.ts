@@ -119,3 +119,14 @@ export async function assertTaskError(
   expect(body.error).toBe(error);
   expect(body.path).toBe(path);
 }
+
+/** Archive success carries no document; GET verifies retained state. */
+export async function assertTaskArchived(
+  response: Pick<APIResponse, "status" | "body">,
+): Promise<void> {
+  expect(response.status(), "Task archive HTTP status").toBe(204);
+  expect(
+    (await response.body()).length,
+    "Task archive response body length",
+  ).toBe(0);
+}

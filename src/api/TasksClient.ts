@@ -137,7 +137,7 @@ export class TasksClient extends BaseApiClient {
       { data: payload },
     );
   }
-  /** Soft archive supports scoped teardown and retained-history viewing setup. */
+  /** Soft archive preserves workflow status and retained task history. */
   archive(
     teamKey: string,
     projectKey: string,

@@ -537,3 +537,21 @@ Only live states are seeded: TODO, IN_PROGRESS, IN_REVIEW, ON_HOLD, DONE and CAN
 A successful combined run creates seven disposable accounts. Seven owner UI scenarios plus provisioning use the default eight-login identity budget exactly; other roles use separate identities. Registration and shared cleanup/observer budgets also span nearby runs. Diagnose with --max-failures=1 and honor the server window before rerunning; do not relax limits or add automatic test retries. Board actions wait for independently loaded column skeletons to disappear before measuring drag targets.
 
 Final reports: playwright-report/task-status-api, task-status-ui, task-status-view-regression-api, task-status-ui-keyboard and task-status-ui-keyboard-repeat. All five report privacy scans passed. A read-only cleanup audit found zero active generated users/teams/projects/tasks among 139 recent teams, 139 projects and 229 retained tasks; its session was revoked. Static/workflow checks passed. No application code changed. The pending-save request-arrival race is resolved in automation (FRAMEWORK-006); earlier keyboard intermittency remains an unconfirmed investigation (NOTE-003), with four post-resume passes and no claimed application fix. Full evidence and deferred scope are in docs/TEST_PLAN.md. Stop here for the user's status commit before archival.
+
+## Task archival checkpoint
+
+Task Archival API/UI is complete on feature/task-automation after status commit e09775d: **26 API + 9 Chromium UI scenarios passed on 2026-11-29**, with zero retries/skips. Stop for the user's archive commit before the final Tasks review.
+
+```powershell
+npm run test:task-archive:api
+npm run test:task-archive:ui
+npm run test:task-archive
+```
+
+The manual CI input task_checkpoint=archival selects the same checkpoint. TaskArchivePage composes TaskViewPage; taskArchiveFixtures reuses statusTask, initialTaskStatus and support-viewer options without creating a populated viewing catalog. assertTaskArchived validates an empty HTTP 204 using the status/body methods shared by API and browser responses. TasksClient already owns the scoped DELETE request. Existing response parsers and dependencies remain unchanged.
+
+Archival records deletedAt/deletedBy and readOnly while preserving workflow status, public lifecycle dates, planning and assignments. Tests cover all six live states, repeat rejection, read-only writes, visibility filters, name reuse/numbering and unchanged siblings/active parents. Team OWNER/ADMIN membership is required; task assignment and global administration alone do not grant archival. Assignees/support cannot expose archived history, while global observers may read it. Demotion is checked through the same session. Parent cascades and cross-feature follow-ups remain deferred.
+
+Browser scenarios cover page redirect, board-modal closure and refreshed filters, cancellation, reload/history, DONE/CANCELLED preservation, archived badges/disabled drag handles, role-based controls and simulated 503 recovery with a real gated retry. A normal combined run provisions seven disposable accounts. Five owner UI scenarios plus provisioning use six owner logins, within the default eight-per-identity window. Nearby runs share registration and cleanup/observer limits; honor server windows and use --max-failures=1 for diagnosis.
+
+Final reports: playwright-report/task-archive-api and playwright-report/task-archive-ui. Static/workflow checks and both report privacy scans passed. A read-only audit found zero active generated users/teams/projects/tasks among 64 teams, 66 projects and 69 retained task records; its session was revoked. No new application defect was confirmed and no application code changed. Earlier suites were not rerun in this checkpoint; the final Tasks review remains next, after the user's commit. Full evidence and deferred scope are in docs/TEST_PLAN.md.

@@ -1,13 +1,29 @@
 # Current milestone: Tasks
 
-Approved branch: feature/task-automation. Creation was committed as 297e5b8. Viewing was committed as 89764c7. Updates are committed as 7bff89c. The user approved **Task Status API + UI together** next; stop for their commit before archival.
+Approved branch: feature/task-automation. Creation was committed as 297e5b8. Viewing was committed as 89764c7. Updates are committed as 7bff89c. Status is committed as e09775d. The user approved **Task Archival API + UI together** next; stop for their commit before the final Tasks review.
 
 - [x] Create tasks - **53 API + 12 Chromium UI passed on 2026-11-29**; required fields, priorities, schedule, assignment/support, validation, membership permissions, numbering, persistence and browser form lifecycle. **Complete; stopped for the user's commit.**
 - [x] View/find tasks - **42 API + 10 Chromium UI passed on 2026-11-29**; lists/details, search, populated filters, sorting, pagination and read permissions. **Complete; stopped for the user's commit.**
 - [x] Update tasks - **52 API + 10 Chromium UI passed on 2026-11-29**; details, priority, planning dates, assignee/support, validation, rollback and permissions. **Complete; stopped for the user's commit.**
 - [x] Change task status - **64 API + 11 Chromium UI passed on 2026-11-29**; complete transition matrix, lifecycle dates, permissions and board movement. **Complete; stopped for the user's commit.**
-- [ ] Archive tasks - not started.
+- [x] Archive tasks - **26 API + 9 Chromium UI passed on 2026-11-29**; archival, retained workflow/history, read-only writes, visibility and permissions. **Complete; stopped for the user's commit.**
 - [ ] Final Tasks review - not started.
+
+## Task archival checkpoint
+
+Verification: all 35 new scenarios passed in the final saved runs: 26 API + 9 Chromium UI, with zero retries/skips. Reports: playwright-report/task-archive-api and playwright-report/task-archive-ui. Both embedded HTML report datasets passed configured-secret, generated-password and JWT scans. Type checking, lint, formatting, workflow YAML and manual task_checkpoint=archival selection/commands passed locally. No remote CI execution is claimed. Earlier creation/view/update/status suites were not rerun here; the final Tasks review remains a separate checkpoint.
+
+API coverage verifies empty HTTP 204, archival timestamp/actor, retention of every public identity/planning/assignment/workflow field across all six live states, active/archived/all filters, rejected edits/status/assignment/support writes, repeated archive rejection, name reuse with monotonic numbering, unchanged siblings and active parent project/team. USER team OWNER/ADMIN can archive; assignees, support, unassigned members, nonmembers and global observers cannot. Demotion immediately revokes archival and archived-history access through the same session. Regular assignee/support histories remain hidden even with ALL/DELETED filters; both global-role history checks use an actor observing another owner's team. Unknown/wrong scopes and unauthenticated attempts preserve the original task.
+
+UI coverage verifies cancellation, task-page redirect, modal closure without leaving the board, active-list/card exclusion, archived list/board badges and disabled drag handles, reloadable read-only details, DONE/CANCELLED lifecycle retention, team-admin attribution, regular assignee/support history denial and global-observer read-only access. A simulated initial 503 leaves the confirmation open and data unchanged; its real DELETE retry is gated while controls reject dismissal and duplicate input. The gate is always released in finally. Bounded request-counter polling synchronizes the pending check; no fixed sleeps or Playwright retries were added.
+
+TaskArchivePage composes TaskViewPage and owns confirmation locators/actions. taskArchiveFixtures reuses the persisted statusTask seed and disposable project/account lifecycle from taskStatusFixtures; initialTaskStatus and statusAsSupport remain reusable options. assertTaskArchived accepts only the response status/body methods needed to validate both API and browser responses. TasksClient already owned DELETE; only its archival documentation changed. No existing response parser, dependency, application behavior or cleanup policy changed. Child tasks are archived before projects and teams, including after ownership handoff.
+
+Read-only cleanup audit: zero active generated users, recent automation teams, projects or tasks; inspected 64 teams, 66 projects and 69 retained task records created since the archival fixture was introduced. Audit session revoked. No new application defect was confirmed. Teams BUG-001 and the earlier keyboard investigation NOTE-003 were not retested here. No application source, agent commit, push or PR creation. Stop before the final Tasks review.
+
+Graphify refreshed successfully: 734 nodes, 2062 edges and 33 communities. TaskArchivePage is present in the refreshed graph. Only the four new source/test files were marked intent-to-add for tracked-file indexing; no content was staged for a commit and no commit/push was performed.
+
+Deferred: parent project/team archival cascades, task-dependent project completion/count changes, My Work, comments/activity attribution and feeds, concurrency/load, elapsed-session/environment variants and other browser engines. Archival retains business status; legacy DELETED is not a newly written workflow value. The public Task DTO still does not expose completedBy or statusChangedAt, so those fields are not claimed as verified.
 
 ## Task status checkpoint
 
